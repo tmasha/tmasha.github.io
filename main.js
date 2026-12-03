@@ -532,7 +532,7 @@ const flyMode = createFlyMode({
 const bodyLabels = createBodyLabels({
 	camera,
 	bodies: [
-		...planetTargets.map(t => ({ ...t, dwarf: BODY_INFO[t.id]?.type === 'Dwarf planet' })),
+		...planetTargets.map(t => ({ ...t, dwarf: BODY_INFO[t.id]?.kind === 'Dwarf planet' })),
 		...moonTargets,
 	],
 	onClick: (id) => flyMode.select(id),

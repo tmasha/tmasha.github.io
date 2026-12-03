@@ -1225,11 +1225,14 @@ main,
   flex: none;
 }
 
-.body-label.dwarf {
+/* dwarf planets and moons: violet, with a dashed ring */
+.body-label.dwarf,
+.body-label.moon {
   color: var(--violet);
 }
 
-.body-label.dwarf .body-label-dot {
+.body-label.dwarf .body-label-dot,
+.body-label.moon .body-label-dot {
   border-color: var(--violet);
   border-style: dashed;
 }
