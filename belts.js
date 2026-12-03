@@ -128,14 +128,13 @@ function fadeWithDistance(material, fadeDistance) {
  * @param {Object} opts
  * @param {THREE.Scene} opts.scene
  * @param {number} opts.distanceScale - scene units per km
- * @param {number} opts.daysPerSecond - simulated Earth days per real second
  * @param {number} [opts.density] - share of the rocks to draw, 0 to 1, for lighter devices
  * @returns {{ update: (dt: number) => void }}
  */
-export function createBelts({ scene, distanceScale, daysPerSecond, density = 1 }) {
+export function createBelts({ scene, distanceScale, density = 1 }) {
 	const unitsPerAu = KM_PER_AU * distanceScale;
 	const geometry = createRockGeometry();
-	const bands = []; // { group, radsPerDay }
+	const bands = []; // { group, phase, radsPerDay }
 
 	const matrix = new THREE.Matrix4();
 	const position = new THREE.Vector3();
@@ -198,21 +197,22 @@ export function createBelts({ scene, distanceScale, daysPerSecond, density = 1 }
 			const dustGeometry = new THREE.BufferGeometry();
 			dustGeometry.setAttribute('position', new THREE.BufferAttribute(dust, 3));
 			group.add(mesh, new THREE.Points(dustGeometry, dustMaterial));
-			group.rotation.y = Math.random() * Math.PI * 2;
+			const phase = Math.random() * Math.PI * 2;
+			group.rotation.y = phase;
 			scene.add(group);
 
 			// Kepler's third law: period in years = (distance in AU)^1.5
 			const midAu = spec.innerAu + (b + 0.5) * width;
-			bands.push({ group, radsPerDay: (Math.PI * 2) / (365.25 * Math.pow(midAu, 1.5)) });
+			bands.push({ group, phase, radsPerDay: (Math.PI * 2) / (365.25 * Math.pow(midAu, 1.5)) });
 		});
 	}
 
 	/**
 	 * advance each band along its orbit
-	 * @param {number} dt - seconds since the last frame
+	 * @param {number} days - simulated days since the clock started
 	 */
-	function update(dt) {
-		for (const band of bands) band.group.rotation.y += band.radsPerDay * daysPerSecond * dt;
+	function update(days) {
+		for (const band of bands) band.group.rotation.y = band.phase + band.radsPerDay * days;
 	}
 
 	return { update };

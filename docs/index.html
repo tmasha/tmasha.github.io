@@ -15,9 +15,9 @@
 
   
   
-  <script type="module" crossorigin src="/assets/main-6771b0a3.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/style-c3d3228b.js">
-  <link rel="stylesheet" href="/assets/style-5f935da9.css">
+  <script type="module" crossorigin src="/assets/main-bc6c7dc1.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/style-0fd284fb.js">
+  <link rel="stylesheet" href="/assets/style-547e4968.css">
 </head>
 
 <body>
@@ -298,8 +298,30 @@
     <p>Solar system built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> · <a href="/credits.html">Map credits</a></p>
   </footer>
 
-  <!-- the simulated date: planets start where they are today, and time runs fast -->
-  <p class="sim-date" id="sim-date" aria-live="off"></p>
+  <!-- the simulated clock: everything starts where it is now, and time can be
+       sped up, slowed, paused or reversed (timeControl.js) -->
+  <div class="time-bar" id="time-bar" role="group" aria-label="Simulation time">
+    <p class="time-bar-readout">
+      <strong data-time-date></strong>
+      <span class="time-bar-rate" data-time-rate></span>
+    </p>
+    <div class="time-bar-buttons">
+      <button type="button" data-time="slower" aria-label="Slower ([)" title="Slower ( [ )">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 5 12l6 6M19 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" data-time="pause" aria-label="Pause (P)" title="Pause / play ( P )" aria-pressed="false">
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+      </button>
+      <button type="button" data-time="faster" aria-label="Faster (])" title="Faster ( ] )">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 6 6 6-6 6M5 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" data-time="reverse" aria-label="Reverse time (R)" title="Reverse time ( R )" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg>
+      </button>
+      <button type="button" class="time-bar-live" data-time="live" aria-label="Back to the present at real speed (N)" title="Now, at real speed ( N )" aria-pressed="false">Live</button>
+    </div>
+  </div>
 
   <div class="fly-hint" id="fly-hint" role="status">
     <p class="fly-hint-title">Free-fly mode</p>
@@ -312,6 +334,8 @@
       <li><kbd>Click</kbd> Focus on a planet</li>
       <li><kbd>Click</kbd> again to follow</li>
       <li><kbd>Look away</kbd> Release focus</li>
+      <li><kbd>[</kbd><kbd>]</kbd> Time slower / faster</li>
+      <li><kbd>P</kbd><kbd>R</kbd><kbd>N</kbd> Pause / reverse / live</li>
       <li><kbd>Esc</kbd> Release mouse, again to exit</li>
     </ul>
     <p class="fly-hint-resume">Click a planet or its label for info, or empty space to look around</p>

@@ -42,21 +42,22 @@ function createOrbitLine(radius) {
  * @param {Array<import('./data/moons.js').MoonData>} opts.moons
  * @param {Map<string, Object>} opts.bodyObjects - planets by id, as built in main.js
  * @param {(km: number) => number} opts.scaleRadius - true radius to scene radius
- * @param {number} opts.daysPerSecond - simulated Earth days per real second
  * @param {number} opts.anisotropy - texture anisotropy
  * @returns {{
  *   objects: Map<string, {mesh: THREE.Mesh, data: Object}>,
  *   reach: Map<string, number>,
- *   update: (dt: number, shown: Set<string>) => void,
+ *   update: (dt: number, date: Date, days: number, shown: Set<string>) => void,
  * }} reach: each planet's outermost moon orbit radius, by planet id
  */
-export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, anisotropy }) {
+export function createMoons({ moons, bodyObjects, scaleRadius, anisotropy }) {
 	// moon maps load the first time their planet's system is on show, not all
 	// at once: most visits never go near most moons
 	const unloadedMaps = new Map(); // planet id -> [{ material, path }]
 	const objects = new Map();
 	const systems = []; // { parent, lines: [] } for fading orbit lines per planet
-	const orbiting = []; // { pivot, radsPerDay }
+	const orbiting = []; // { pivot, phase, radsPerDay }
+	const tumbleStart = new Map(); // mesh -> its starting angles
+	let ourMoon = null; // { node, pivot, frame, parent }: placed from its real elements
 	const tumbling = []; // meshes of moons that spin chaotically
 	const reach = new Map(); // planet id -> outermost moon orbit radius
 	const binaries = []; // { planet, frame, moon, offset }: planets circling a centre they share with a moon
@@ -129,7 +130,7 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 		// face the planet: the texture's prime meridian points back along the arm
 		mesh.rotation.y = Math.PI;
 		if (m.tumbles) {
-			mesh.rotation.set(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, Math.random() * Math.PI * 2);
+			tumbleStart.set(mesh, [0, 1, 2].map(() => Math.random() * Math.PI * 2));
 			tumbling.push(mesh);
 		}
 		pivot.add(mesh);
@@ -137,7 +138,8 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 		// moons orbit the way their planet spins; an inclination over 90°
 		// flips the plane, which makes the orbit retrograde
 		const spin = Math.sign(parent.data.rotationDays) || 1;
-		orbiting.push({ pivot, radsPerDay: spin * (Math.PI * 2) / m.orbitalDays });
+		if (m.id === 'moon') ourMoon = { node, pivot, frame: base, parent };
+		else orbiting.push({ pivot, phase: pivot.rotation.y, radsPerDay: spin * (Math.PI * 2) / m.orbitalDays });
 		objects.set(m.id, { mesh, data: m });
 		if (offset) binaries.push({ planet: parent.body, frame: base, moon: mesh, offset });
 	}
@@ -166,11 +168,33 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	}
 
 	/**
-	 * advance the moons, and fade orbit lines in for the systems on show
-	 * @param {number} dt - seconds since the last frame
+	 * put our Moon where it really is, from its mean orbit plus the largest
+	 * correction to its longitude (good to about a degree), so its phase in
+	 * the scene is the real one. its frame turns with Earth's orbit, so the
+	 * node is set against the frame's own heading each time
+	 */
+	function placeOurMoon(date) {
+		if (!ourMoon) return;
+		const d = date.getTime() / 86400000 + 2440587.5 - 2451545.0; // days from J2000
+		const node = 125.045 - 0.0529538 * d; // longitude of the ascending node
+		const fromNode = 93.272 + 13.2293505 * d; // mean argument of latitude
+		const anomaly = 134.963 + 13.0649929 * d;
+		const DEG = Math.PI / 180;
+		const { parent } = ourMoon;
+		const heading = parent.node.rotation.y + parent.pivot.rotation.y;
+		ourMoon.node.rotation.y = node * DEG - heading;
+		ourMoon.pivot.rotation.y = (fromNode + 6.289 * Math.sin(anomaly * DEG)) * DEG;
+	}
+
+	/**
+	 * put the moons where they are on the clock's date, and fade orbit lines
+	 * in for the systems on show
+	 * @param {number} dt - real seconds since the last frame (for the fades)
+	 * @param {Date} date - the simulated date
+	 * @param {number} days - simulated days since the clock started
 	 * @param {Set<string>} shown - ids of the planets whose moons are on show
 	 */
-	function update(dt, shown) {
+	function update(dt, date, days, shown) {
 		for (const parent of shown) {
 			const list = unloadedMaps.get(parent);
 			if (!list) continue;
@@ -184,14 +208,13 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 				});
 			}
 		}
-		for (const o of orbiting) o.pivot.rotation.y += o.radsPerDay * daysPerSecond * dt;
+		for (const o of orbiting) o.pivot.rotation.y = o.phase + o.radsPerDay * days;
+		placeOurMoon(date);
 		// a tumbling moon turns about all three axes at unrelated rates, so its
 		// spin never settles: about once every 13 days, like Hyperion's
-		const days = daysPerSecond * dt;
 		for (const mesh of tumbling) {
-			mesh.rotation.x += (Math.PI * 2 / 19) * days;
-			mesh.rotation.y += (Math.PI * 2 / 13) * days;
-			mesh.rotation.z += (Math.PI * 2 / 31) * days;
+			const [x, y, z] = tumbleStart.get(mesh);
+			mesh.rotation.set(x + (Math.PI * 2 / 19) * days, y + (Math.PI * 2 / 13) * days, z + (Math.PI * 2 / 31) * days);
 		}
 		placeBinaries();
 

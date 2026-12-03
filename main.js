@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { orbitAngle } from './ephemeris.js';
+import { createTimeControl } from './timeControl.js';
 import { loadColorMap, MAX_PIXEL_RATIO, MAX_ANISOTROPY as ANISOTROPY_LIMIT, BELT_DENSITY } from './performance.js';
 import { createIcons, Rocket, X } from 'lucide';
 import { createBodyLabels } from './bodyLabels.js';
@@ -37,16 +38,14 @@ const END_Y = 300;
 const END_Z = 1500;
 const END_ROTATION_X = -0.35;
 
-// scale factors
-// simulated time, in Earth days per real second. motion is time-based, so it
-// runs at the same speed on every display refresh rate
-const ORBIT_DAYS_PER_SECOND = 1;      // Mercury orbits in ~88 s, Earth in ~6 min
-const ROTATION_DAYS_PER_SECOND = 0.025; // Earth spins once in ~40 s
+// one clock for everything (see timeControl.js): every orbit and spin is
+// worked out from its date each frame, so all keep their true speeds
+const time = createTimeControl({
+	bar: document.getElementById('time-bar'),
+	keysActive: () => document.documentElement.classList.contains('flying'),
+});
 
-// the simulated date: orbits start at today's real positions, then move on at
-// ORBIT_DAYS_PER_SECOND, and the fly-mode readout counts the days
-const SIM_START = new Date();
-let simDays = 0;
+// scale factors
 
 // body radii use a compressed (square-root) scale: size order stays true
 // (Sun > Jupiter > Saturn > ... > Ceres) while small bodies stay visible.
@@ -55,10 +54,6 @@ const RADIUS_SCALE = 0.0125;
 const RADIUS_EXPONENT = 0.5;
 const scaleRadius = (km) => RADIUS_SCALE * Math.pow(km, RADIUS_EXPONENT);
 const DISTANCE_SCALE = 4e-7; // used to scale orbital distances
-
-// moons run on a slower clock than the planets, so the fastest (Phobos, 7.7 h)
-// doesn't blur; their periods stay true relative to each other
-const MOON_DAYS_PER_SECOND = 0.1;     // Io orbits in ~18 s, the Moon in ~4.5 min
 
 const NIGHT_LIGHTS_INTENSITY = 1.3; // brightness of Earth's city lights
 
@@ -352,7 +347,7 @@ scene.add(starfield);
 // stars behave as if infinitely far away and can never be flown past
 
 // asteroid belt and Kuiper belt
-const belts = createBelts({ scene, distanceScale: DISTANCE_SCALE, daysPerSecond: ORBIT_DAYS_PER_SECOND, density: BELT_DENSITY });
+const belts = createBelts({ scene, distanceScale: DISTANCE_SCALE, density: BELT_DENSITY });
 
 // create bodies from data file
 const bodyObjects = new Map(); // id -> { body, pivot, ring?, orbit }
@@ -382,10 +377,9 @@ for (const b of BODIES) {
 	// apply axial tilt and inclination immediately
 	applyOrbitOrientation(created, b.axialTiltDeg, b.inclinationDeg, b.ascendingNodeDeg);
 
-	// start each body where it really is today, measured along its orbit from
-	// the ascending node; spin phase is still random
-	created.pivot.rotation.y = orbitAngle(b.id, SIM_START, b.ascendingNodeDeg ?? 0) ?? Math.random() * TWO_PI;
-	created.body.rotation.y += Math.random() * TWO_PI;
+	// where each body turns to at the clock's start: real positions come from
+	// the ephemeris each frame; spins (Earth's aside) start at random
+	created.spin0 = Math.random() * TWO_PI;
 }
 
 /**
@@ -411,18 +405,28 @@ function applyOrbitOrientation(body, tilt, inclination, ascendingNode) {
 // animation helpers (per-frame)
 // ---------------------
 /**
- * advance the body's spin and orbital angle
- * @param {Object} body - the celestial body object
- * @param {number} dayLength - body day length in Earth days (negative = retrograde)
- * @param {number} yearLength - body year length in Earth days, or null for the Sun
- * @param {number} dt - real seconds since the last frame
+ * put a body where it is on the clock's date, and turn it to its spin angle
+ * @param {Object} obj - the celestial body object
+ * @param {Date} date - the simulated date
+ * @param {number} days - simulated days since the clock started
  */
-function advanceRotationAndOrbit(body, dayLength, yearLength, dt) {
-	body.body.rotation.y += (TWO_PI / dayLength) * ROTATION_DAYS_PER_SECOND * dt;
-
-	// the Sun has no orbital motion in this model
-	if (yearLength != null) {
-		body.pivot.rotation.y += (TWO_PI / yearLength) * ORBIT_DAYS_PER_SECOND * dt;
+function placeBody(obj, date, days) {
+	const b = obj.data;
+	// the Sun has no orbit in this model; bodies without elements circle evenly
+	if (b.orbitalDays != null) {
+		obj.pivot.rotation.y = orbitAngle(b.id, date, b.ascendingNodeDeg ?? 0)
+			?? obj.spin0 + (TWO_PI * days) / b.orbitalDays;
+	}
+	if (b.id === 'earth') {
+		// Earth turns to the real time of day: at 12:00 UTC the prime meridian
+		// (the middle of the map, local +x) faces the Sun, which is along -x of
+		// the pivot the body rides on
+		const dayFraction = (date.getTime() / 86400000) % 1;
+		obj.body.rotation.y = TWO_PI * dayFraction;
+	} else {
+		// a steady spin against the stars: the pivot's own turn along the orbit
+		// is taken back out
+		obj.body.rotation.y = obj.spin0 + (TWO_PI * days) / b.rotationDays - obj.pivot.rotation.y;
 	}
 }
 
@@ -469,7 +473,7 @@ function moveCamera() {
 window.addEventListener('scroll', moveCamera, { passive: true });
 
 // major moons, attached to their planets
-const moons = createMoons({ moons: MOONS, bodyObjects, scaleRadius, daysPerSecond: MOON_DAYS_PER_SECOND, anisotropy: MAX_ANISOTROPY });
+const moons = createMoons({ moons: MOONS, bodyObjects, scaleRadius, anisotropy: MAX_ANISOTROPY });
 const moonParent = new Map(MOONS.map(m => [m.id, m.parent]));
 const moonsOf = new Map();
 for (const m of MOONS) moonsOf.set(m.parent, [...(moonsOf.get(m.parent) ?? []), { id: m.id, name: m.name }]);
@@ -550,46 +554,22 @@ onWindowResize();
 // ---------------------
 // main animation loop
 // ---------------------
-const simDateEl = document.getElementById('sim-date');
-const simDateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-let shownSimDay = -1;
-
-/** show the simulated date in fly mode, rewriting it only when the day changes */
-function updateSimDate() {
-	const day = Math.floor(simDays);
-	if (day === shownSimDay || !simDateEl) return;
-	shownSimDay = day;
-	const date = new Date(SIM_START.getTime() + day * 86400000);
-	const label = day === 0 ? 'today' : `+${day.toLocaleString()} ${day === 1 ? 'day' : 'days'}`;
-	simDateEl.innerHTML = `<strong>${simDateFormat.format(date)}</strong> · ${label} · 1 day per second`;
-}
-
 function animate() {
 	requestAnimationFrame(animate);
 
 	// cap the step so a backgrounded tab doesn't jump on return
 	const dt = Math.min(clock.getDelta(), 0.1);
 
-	// advance rotation and orbit for all created bodies
-	for (const obj of bodyObjects.values()) {
-		// use cached data reference instead of searching BODIES array
-		const data = obj.data;
-
-		// rotation and orbital period are both in days
-		const dayLength = data.rotationDays;
-		const yearLength = data.orbitalDays;
-
-		// advance rotation for all bodies; orbital advance only when yearLength != null
-		advanceRotationAndOrbit(obj, dayLength, yearLength, dt);
-	}
-
-	simDays += ORBIT_DAYS_PER_SECOND * dt;
-	updateSimDate();
+	// move the clock on, then put everything where it is at that moment
+	time.advance(dt);
+	const simDate = time.date();
+	const days = time.daysSince(time.startMs);
+	for (const obj of bodyObjects.values()) placeBody(obj, simDate, days);
 
 	for (const obj of bodyObjects.values()) obj.ringShadows?.update();
-	belts.update(dt);
+	belts.update(days);
 	updateShownSystems();
-	moons.update(dt, shownSystems);
+	moons.update(dt, simDate, days, shownSystems);
 
 	// move the fly-mode camera after the bodies, so a followed body is tracked
 	// at its position for this frame
@@ -621,4 +601,4 @@ function animate() {
 
 animate();
 // expose scene internals for local debugging only (stripped from production builds)
-if (import.meta.env.DEV) window.__three = { scene, camera, bodyObjects, moons, flyMode, composer, bloomPass };
+if (import.meta.env.DEV) window.__three = { scene, camera, bodyObjects, moons, flyMode, composer, bloomPass, time };
