@@ -113,6 +113,30 @@ surrounding surface, and is not real data; the notes say where.
 - From: <https://science.nasa.gov/photojournal/pluto-color-map>
 - Notes: The far south, in darkness during the 2015 flyby, is filled.
 
+### Haumea
+
+- File: `planets/haumea.jpg`
+- Source: Solar System Scope
+- Licence: CC BY 4.0
+- From: <https://www.solarsystemscope.com/textures/>
+- Notes: Fictional: an artist's impression, since no spacecraft has visited Haumea.
+
+### Makemake
+
+- File: `planets/makemake.jpg`
+- Source: Solar System Scope
+- Licence: CC BY 4.0
+- From: <https://www.solarsystemscope.com/textures/>
+- Notes: Fictional: an artist's impression, since no spacecraft has visited Makemake.
+
+### Eris
+
+- File: `planets/eris.jpg`
+- Source: Solar System Scope
+- Licence: CC BY 4.0
+- From: <https://www.solarsystemscope.com/textures/>
+- Notes: Fictional: an artist's impression, since no spacecraft has visited Eris.
+
 
 ## Moons
 

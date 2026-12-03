@@ -231,8 +231,7 @@ export const BODIES = [
         ringInnerKm: null,
         ringOuterKm: null,
         semiAxesKm: [1161, 513, 852], // elongated by its ~4 h spin: long, short (spin axis), middle
-        texture: null, // no public-domain map yet
-        color: 0xe6e4de,
+        texture: 'assets/maps/planets/haumea.jpg', // an artist's impression: no spacecraft has mapped it
     },
     {
         id: 'makemake',
@@ -249,8 +248,7 @@ export const BODIES = [
         axialTiltDeg: null,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // no public-domain map yet
-        color: 0xc39a78,
+        texture: 'assets/maps/planets/makemake.jpg', // an artist's impression: no spacecraft has mapped it
     },
     {
         id: 'eris',
@@ -267,7 +265,6 @@ export const BODIES = [
         axialTiltDeg: 78,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // no public-domain map yet
-        color: 0xd8d6d2,
+        texture: 'assets/maps/planets/eris.jpg', // an artist's impression: no spacecraft has mapped it
     },
 ];

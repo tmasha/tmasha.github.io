@@ -99,6 +99,24 @@ export const CREDITS = [
 				url: 'https://science.nasa.gov/photojournal/pluto-color-map',
 				notes: 'The far south, in darkness during the 2015 flyby, is filled.',
 			},
+			{
+				body: 'Haumea', file: 'planets/haumea.jpg',
+				source: 'Solar System Scope', licence: 'CC BY 4.0',
+				url: 'https://www.solarsystemscope.com/textures/',
+				notes: 'Fictional: an artist\'s impression, since no spacecraft has visited Haumea.',
+			},
+			{
+				body: 'Makemake', file: 'planets/makemake.jpg',
+				source: 'Solar System Scope', licence: 'CC BY 4.0',
+				url: 'https://www.solarsystemscope.com/textures/',
+				notes: 'Fictional: an artist\'s impression, since no spacecraft has visited Makemake.',
+			},
+			{
+				body: 'Eris', file: 'planets/eris.jpg',
+				source: 'Solar System Scope', licence: 'CC BY 4.0',
+				url: 'https://www.solarsystemscope.com/textures/',
+				notes: 'Fictional: an artist\'s impression, since no spacecraft has visited Eris.',
+			},
 		],
 	},
 	{
