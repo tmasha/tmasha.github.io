@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadColorMap } from './performance.js';
 
 // ---------------------
 // moons: each orbits its planet in the planet's equatorial plane (or the
@@ -50,7 +51,9 @@ function createOrbitLine(radius) {
  * }} reach: each planet's outermost moon orbit radius, by planet id
  */
 export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, anisotropy }) {
-	const loader = new THREE.TextureLoader();
+	// moon maps load the first time their planet's system is on show, not all
+	// at once: most visits never go near most moons
+	const unloadedMaps = new Map(); // planet id -> [{ material, path }]
 	const objects = new Map();
 	const systems = []; // { parent, lines: [] } for fading orbit lines per planet
 	const orbiting = []; // { pivot, radsPerDay }
@@ -112,11 +115,9 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 
 		const material = new THREE.MeshStandardMaterial({ color: m.color, roughness: 1, metalness: 0 });
 		if (m.map) {
-			const map = loader.load(`assets/maps/moons/${m.parent}/${m.id}.jpg`);
-			map.colorSpace = THREE.SRGBColorSpace;
-			map.anisotropy = anisotropy;
-			material.map = map;
-			material.color.set(0xffffff);
+			const list = unloadedMaps.get(m.parent) ?? [];
+			list.push({ material, path: `assets/maps/moons/${m.parent}/${m.id}.jpg` });
+			unloadedMaps.set(m.parent, list);
 		}
 		const mesh = new THREE.Mesh(new THREE.SphereGeometry(scaleRadius(m.radiusKm), 32, 16), material);
 		mesh.position.set(distance - offset, 0, 0);
@@ -170,6 +171,19 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	 * @param {Set<string>} shown - ids of the planets whose moons are on show
 	 */
 	function update(dt, shown) {
+		for (const parent of shown) {
+			const list = unloadedMaps.get(parent);
+			if (!list) continue;
+			unloadedMaps.delete(parent);
+			for (const { material, path } of list) {
+				// keep the plain colour until the map arrives, so nothing flashes black or white
+				loadColorMap(path, anisotropy, (map) => {
+					material.map = map;
+					material.color.set(0xffffff);
+					material.needsUpdate = true;
+				});
+			}
+		}
 		for (const o of orbiting) o.pivot.rotation.y += o.radsPerDay * daysPerSecond * dt;
 		// a tumbling moon turns about all three axes at unrelated rates, so its
 		// spin never settles: about once every 13 days, like Hyperion's

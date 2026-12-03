@@ -66,7 +66,9 @@ function placeInBelt(r, spec, out) {
  * normals are averaged across the texture seam so the shading stays smooth
  */
 function createRockGeometry() {
-	const geom = new THREE.IcosahedronGeometry(1, 2);
+	// 80 faces: rocks are a few pixels across at most, so finer detail (320
+	// faces, at 6,000+ rocks) was millions of triangles a frame for nothing
+	const geom = new THREE.IcosahedronGeometry(1, 1);
 	const pos = geom.attributes.position;
 	const waves = Array.from({ length: 5 }, () => ({
 		dir: new THREE.Vector3().randomDirection(),
@@ -127,9 +129,10 @@ function fadeWithDistance(material, fadeDistance) {
  * @param {THREE.Scene} opts.scene
  * @param {number} opts.distanceScale - scene units per km
  * @param {number} opts.daysPerSecond - simulated Earth days per real second
+ * @param {number} [opts.density] - share of the rocks to draw, 0 to 1, for lighter devices
  * @returns {{ update: (dt: number) => void }}
  */
-export function createBelts({ scene, distanceScale, daysPerSecond }) {
+export function createBelts({ scene, distanceScale, daysPerSecond, density = 1 }) {
 	const unitsPerAu = KM_PER_AU * distanceScale;
 	const geometry = createRockGeometry();
 	const bands = []; // { group, radsPerDay }
@@ -161,7 +164,8 @@ export function createBelts({ scene, distanceScale, daysPerSecond }) {
 		// sort rocks into bands by distance, so inner rocks can lap outer ones
 		const width = (spec.outerAu - spec.innerAu) / BANDS;
 		const byBand = Array.from({ length: BANDS }, () => []);
-		for (let i = 0; i < spec.count; i++) {
+		const count = Math.round(spec.count * density);
+		for (let i = 0; i < count; i++) {
 			const au = sampleDistanceAu(spec);
 			byBand[Math.min(BANDS - 1, Math.floor((au - spec.innerAu) / width))].push(au);
 		}

@@ -555,6 +555,11 @@ h3 {
   transition: color 150ms ease;
 }
 
+/* hidden in fly mode: the links mustn't catch clicks meant for the scene */
+.flying .site-footer a {
+  pointer-events: none;
+}
+
 .site-footer a:hover {
   color: var(--text);
 }
@@ -692,7 +697,8 @@ body::after {
 
 /* hide the page while flying so the whole screen is the scene */
 .site-nav,
-main {
+main,
+.site-footer {
   transition: opacity 300ms ease;
 }
 
@@ -701,7 +707,8 @@ main {
 }
 
 .flying .site-nav,
-.flying main {
+.flying main,
+.flying .site-footer {
   opacity: 0;
   pointer-events: none;
 }

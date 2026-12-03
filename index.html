@@ -286,12 +286,14 @@
       </div>
     </section>
 
-    <footer class="site-footer">
-      <p>© 2026 Thomas Masha</p>
-      <p>Solar system built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> · <a href="/credits.html">Map credits</a></p>
-    </footer>
-
   </main>
+
+  <!-- outside main: main fades in fly mode, and a fading parent would trap the
+       fixed footer under the page's blurred bottom edge until the fade ended -->
+  <footer class="site-footer">
+    <p>© 2026 Thomas Masha</p>
+    <p>Solar system built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> · <a href="/credits.html">Map credits</a></p>
+  </footer>
 
   <div class="fly-hint" id="fly-hint" role="status">
     <p class="fly-hint-title">Free-fly mode</p>

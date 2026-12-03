@@ -4,6 +4,7 @@ import { MOONS } from './data/moons.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { loadColorMap, MAX_PIXEL_RATIO, MAX_ANISOTROPY as ANISOTROPY_LIMIT, BELT_DENSITY } from './performance.js';
 import { createIcons, Rocket, X } from 'lucide';
 import { createBodyLabels } from './bodyLabels.js';
 import { createFlyMode } from './flyMode.js';
@@ -66,20 +67,17 @@ const SUN_PULSE_AMPL = 0.25;
 // ---------------------
 // SHARED RESOURCES
 // ---------------------
-const textureLoader = new THREE.TextureLoader();
 const STAR_COUNT = 3000; // number of random stars generated
 const ORBIT_SEGMENTS = 512; // line segments per orbit path
 
 /**
- * load a colour texture; maps are authored in sRGB, so tag them as such
- * (without this they are treated as linear and come out washed-out and white)
+ * load a colour texture, tagged as sRGB (untagged, maps come out washed-out
+ * and white) and scaled down on devices that can't afford full size
  * @param {string} path - texture path
  * @returns {THREE.Texture} the loading texture
  */
 function loadColorTexture(path) {
-	const tex = textureLoader.load(path);
-	tex.colorSpace = THREE.SRGBColorSpace;
-	return tex;
+	return loadColorMap(path);
 }
 
 // ---------------------
@@ -92,13 +90,16 @@ const maxScaledDist = Math.max(...BODIES.map(b => b.distKm * DISTANCE_SCALE));
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, Math.max(1000, maxScaledDist * 2));
 camera.position.set(INIT_X, INIT_Y, INIT_Z);
 
-const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
+// no antialias: the scene is drawn off-screen for the bloom pass, so the
+// canvas's own antialiasing never applied and only cost memory
+const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg'), antialias: false, powerPreference: 'high-performance' });
+// capped: a 3x phone screen would otherwise draw (and bloom) nine pixels per point
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
 renderer.setSize(window.innerWidth, window.innerHeight);
 
 // shadows are disabled on purpose: planets should never shadow one another
 renderer.shadowMap.enabled = false;
-const MAX_ANISOTROPY = renderer.capabilities.getMaxAnisotropy();
+const MAX_ANISOTROPY = Math.min(renderer.capabilities.getMaxAnisotropy(), ANISOTROPY_LIMIT);
 
 const ambientLight = new THREE.AmbientLight(0xffffff, 0.04);
 scene.add(ambientLight);
@@ -345,7 +346,7 @@ scene.add(starfield);
 // stars behave as if infinitely far away and can never be flown past
 
 // asteroid belt and Kuiper belt
-const belts = createBelts({ scene, distanceScale: DISTANCE_SCALE, daysPerSecond: ORBIT_DAYS_PER_SECOND });
+const belts = createBelts({ scene, distanceScale: DISTANCE_SCALE, daysPerSecond: ORBIT_DAYS_PER_SECOND, density: BELT_DENSITY });
 
 // create bodies from data file
 const bodyObjects = new Map(); // id -> { body, pivot, ring?, orbit }
