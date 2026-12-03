@@ -73,7 +73,7 @@ export const CREDITS = [
 				notes: 'Its maker dedicated it to the public domain. It builds on Solar System Scope textures (CC BY 4.0), credited here too.',
 			},
 			{
-				body: 'Saturn\'s rings', file: 'planets/saturnRing.png',
+				body: 'Saturn\'s rings', file: 'planets/saturn-ring.png',
 				source: 'Solar System Scope', licence: 'CC BY 4.0',
 				url: 'https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_saturn_ring_alpha.png',
 			},

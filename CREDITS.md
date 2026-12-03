@@ -78,7 +78,7 @@ surrounding surface, and is not real data; the notes say where.
 
 ### Saturn's rings
 
-- File: `planets/saturnRing.png`
+- File: `planets/saturn-ring.png`
 - Source: Solar System Scope
 - Licence: CC BY 4.0
 - From: <https://commons.wikimedia.org/wiki/File:Solarsystemscope_texture_8k_saturn_ring_alpha.png>

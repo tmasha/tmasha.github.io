@@ -190,7 +190,7 @@ function createRing(bodyName, ringRadii) {
 	// the ring texture is one strip from the inner edge to the outer edge
 	useRadialUVs(ringGeom, ringRadii.innerRadius, ringRadii.outerRadius);
 
-	const ringPath = `assets/maps/planets/${bodyName}Ring.png`;
+	const ringPath = `assets/maps/planets/${bodyName}-ring.png`;
 	const ringTexture = loadColorTexture(ringPath);
 	ringTexture.anisotropy = MAX_ANISOTROPY;
 
