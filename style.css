@@ -205,7 +205,13 @@ h3 {
   padding: 120px 0 80px;
   margin-bottom: calc(var(--section-gap) * 0.6);
   position: relative;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.85);
+  /* the sun sits behind this text: a tight dark edge keeps each letter readable
+     over it, and the wide glow darkens the sun around the lines */
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.9),
+    0 1px 4px rgba(0, 0, 0, 0.9),
+    0 0 14px rgba(0, 0, 0, 0.75),
+    0 2px 28px rgba(0, 0, 0, 0.85);
 }
 
 .eyebrow {

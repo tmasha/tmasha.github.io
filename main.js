@@ -20,13 +20,12 @@ const TWO_PI = Math.PI * 2;
 const DEG_TO_RAD = Math.PI / 180;
 
 /**
- * starting camera offset, chosen so the sun sits beside the hero text rather
- * than behind it: to the right on wide screens, below the text on tall ones
+ * starting camera position: straight in front of the sun, so it sits in the
+ * middle of the screen at every window size
  * @returns {{x: number, y: number, z: number}} the starting position
  */
 function initialOffset() {
-	const aspect = window.innerWidth / window.innerHeight;
-	return aspect > 1.1 ? { x: -34, y: 0, z: 64 } : { x: 0, y: 37, z: 75 };
+	return { x: 0, y: 0, z: 64 };
 }
 let { x: INIT_X, y: INIT_Y, z: INIT_Z } = initialOffset();
 
