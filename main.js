@@ -580,11 +580,13 @@ function animate() {
 	const p = 0.5 * (1 + Math.sin(2 * Math.PI * FLARE_PULSE_FREQ * t));
 
 	flareSprite.material.opacity = FLARE_BASE_OPACITY + (p - 0.5) * FLARE_PULSE_AMPL;
-	// move the halo from the sun's centre to the point of its surface nearest the
-	// camera, shrunk so it looks the same size from there
-	const sunRadius = bodyObjects.get('sun').body.geometry.parameters.radius * 1.001;
+	// move the halo from the sun's centre to just in front of its surface, shrunk
+	// so it looks the same size from there. the gap is 5% of the way to the camera:
+	// depth gets coarser with distance, and with a fixed gap the sun's surface
+	// poked through the halo from far away as a dark circle
+	const sunRadius = bodyObjects.get('sun').body.geometry.parameters.radius;
 	const sunDistance = camera.position.length();
-	const nearer = Math.min(sunRadius, sunDistance * 0.5);
+	const nearer = Math.min(sunRadius + 0.05 * (sunDistance - sunRadius), sunDistance * 0.9);
 	flareSprite.position.copy(camera.position).multiplyScalar(nearer / sunDistance);
 	const s = FLARE_BASE_SCALE * (1 + (p - 0.5) * FLARE_PULSE_AMPL) * (sunDistance - nearer) / sunDistance;
 	flareSprite.scale.set(s, s, 1);

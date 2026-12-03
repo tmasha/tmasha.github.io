@@ -119,9 +119,10 @@ surrounding surface, and is not real data; the notes say where.
 ### The Moon
 
 - File: `moons/earth/moon.jpg`
-- Source: NASA Scientific Visualization Studio (CGI Moon Kit)
+- Source: NASA's Scientific Visualization Studio (CGI Moon Kit): Ernie Wright and Noah Petro, from the Lunar Reconnaissance Orbiter Camera team's colour mosaic (Arizona State University)
 - Licence: Public domain
 - From: <https://svs.gsfc.nasa.gov/4720>
+- Notes: The 2019 colour map (lroc_color_poles_4k.tif). The poles, beyond what the camera could see, were filled by NASA from laser altimeter brightness data.
 
 ### Io
 

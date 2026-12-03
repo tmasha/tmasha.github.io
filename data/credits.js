@@ -106,8 +106,9 @@ export const CREDITS = [
 		items: [
 			{
 				body: 'The Moon', file: 'moons/earth/moon.jpg',
-				source: 'NASA Scientific Visualization Studio (CGI Moon Kit)', licence: 'Public domain',
+				source: 'NASA\'s Scientific Visualization Studio (CGI Moon Kit): Ernie Wright and Noah Petro, from the Lunar Reconnaissance Orbiter Camera team\'s colour mosaic (Arizona State University)', licence: 'Public domain',
 				url: 'https://svs.gsfc.nasa.gov/4720',
+				notes: 'The 2019 colour map (lroc_color_poles_4k.tif). The poles, beyond what the camera could see, were filled by NASA from laser altimeter brightness data.',
 			},
 			{
 				body: 'Io', file: 'moons/jupiter/io.jpg',
