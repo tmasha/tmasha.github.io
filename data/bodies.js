@@ -10,10 +10,14 @@
  * @param {number|null} orbitalSpeedKmS - orbital speed in km/s
  * @param {number|null} eccentricity - orbital eccentricity
  * @param {number|null} inclinationDeg - orbital inclination to ecliptic in degrees
+ * @param {number|null} ascendingNodeDeg - longitude of the ascending node in degrees (J2000): the
+ *   direction, measured around the ecliptic, of the axis each orbit is tilted about
  * @param {number|null} axialTiltDeg - axial tilt in degrees
  * @param {number|null} ringInnerKm - inner ring radius in km, or null
  * @param {number|null} ringOuterKm - outer ring radius in km, or null
- * @param {string} texture - path to texture image file
+ * @param {number[]} [semiAxesKm] - semi-axes in km for non-spherical bodies: [longest, spin axis, middle]
+ * @param {string|null} texture - path to texture image file, or null for a plain colour
+ * @param {number} [color] - surface colour, used when there is no texture
  */
 
 export const BODIES = [
@@ -29,10 +33,11 @@ export const BODIES = [
         orbitalSpeedKmS: null,
         eccentricity: null,
         inclinationDeg: null,
+        ascendingNodeDeg: null,
         axialTiltDeg: 7.25,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/sun.jpg',
+        texture: 'assets/maps/planets/sun.jpg',
     },
 
     // planets
@@ -47,10 +52,11 @@ export const BODIES = [
         orbitalSpeedKmS: 47.8725,
         eccentricity: 0.20563069,
         inclinationDeg: 7.00,
+        ascendingNodeDeg: 48.33,
         axialTiltDeg: 0.0,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/mercury.jpg',
+        texture: 'assets/maps/planets/mercury.jpg',
     },
     {
         id: 'venus',
@@ -63,10 +69,11 @@ export const BODIES = [
         orbitalSpeedKmS: 35.0214,
         eccentricity: 0.00677323,
         inclinationDeg: 3.39,
+        ascendingNodeDeg: 76.68,
         axialTiltDeg: 177.3,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/venus.jpg',
+        texture: 'assets/maps/planets/venus.jpg',
     },
     {
         id: 'earth',
@@ -79,10 +86,11 @@ export const BODIES = [
         orbitalSpeedKmS: 29.7859,
         eccentricity: 0.01671022,
         inclinationDeg: 0,
+        ascendingNodeDeg: -11.26,
         axialTiltDeg: 23.44,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/earth.jpg',
+        texture: 'assets/maps/planets/earth.jpg',
     },
     {
         id: 'mars',
@@ -95,10 +103,11 @@ export const BODIES = [
         orbitalSpeedKmS: 24.1309,
         eccentricity: 0.09341233,
         inclinationDeg: 1.85,
+        ascendingNodeDeg: 49.56,
         axialTiltDeg: 25.19,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/mars.jpg',
+        texture: 'assets/maps/planets/mars.jpg',
     },
     {
         id: 'jupiter',
@@ -111,10 +120,11 @@ export const BODIES = [
         orbitalSpeedKmS: 13.0697,
         eccentricity: 0.04839266,
         inclinationDeg: 1.31,
+        ascendingNodeDeg: 100.46,
         axialTiltDeg: 3.12,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/jupiter.jpg',
+        texture: 'assets/maps/planets/jupiter.jpg',
     },
     {
         id: 'saturn',
@@ -127,10 +137,13 @@ export const BODIES = [
         orbitalSpeedKmS: 9.6724,
         eccentricity: 0.05415060,
         inclinationDeg: 2.48,
+        ascendingNodeDeg: 113.67,
         axialTiltDeg: 26.73,
-        ringInnerKm: 74500,
-        ringOuterKm: 140220,
-        texture: 'assets/maps/saturn.jpg',
+        // the span of the ring texture, from just inside the C ring to just past
+        // the A ring, so each band and gap lands at its true distance
+        ringInnerKm: 70500,
+        ringOuterKm: 139900,
+        texture: 'assets/maps/planets/saturn.jpg',
     },
     {
         id: 'uranus',
@@ -143,10 +156,11 @@ export const BODIES = [
         orbitalSpeedKmS: 6.8352,
         eccentricity: 0.04716771,
         inclinationDeg: 0.76,
+        ascendingNodeDeg: 74.01,
         axialTiltDeg: 97.86,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/uranus.jpg',
+        texture: 'assets/maps/planets/uranus.jpg',
     },
     {
         id: 'neptune',
@@ -159,10 +173,11 @@ export const BODIES = [
         orbitalSpeedKmS: 5.4778,
         eccentricity: 0.00858587,
         inclinationDeg: 1.77,
+        ascendingNodeDeg: 131.78,
         axialTiltDeg: 28.32,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/neptune.jpg',
+        texture: 'assets/maps/planets/neptune.jpg',
     },
 
     // dwarf planets
@@ -177,10 +192,11 @@ export const BODIES = [
         orbitalSpeedKmS: 17.882,
         eccentricity: 0.080,
         inclinationDeg: 10.59,
+        ascendingNodeDeg: 80.30,
         axialTiltDeg: 4,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/ceres.jpg',
+        texture: 'assets/maps/planets/ceres.jpg',
     },
     {
         id: 'pluto',
@@ -193,10 +209,11 @@ export const BODIES = [
         orbitalSpeedKmS: 4.75,
         eccentricity: 0.249,
         inclinationDeg: 17.14,
+        ascendingNodeDeg: 110.30,
         axialTiltDeg: 119.6,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/pluto.jpg',
+        texture: 'assets/maps/planets/pluto.jpg',
     },
     {
         id: 'haumea',
@@ -209,10 +226,13 @@ export const BODIES = [
         orbitalSpeedKmS: 4.48,
         eccentricity: 0.195,
         inclinationDeg: 28.21,
+        ascendingNodeDeg: 122.17,
         axialTiltDeg: 126,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/haumea.jpg',
+        semiAxesKm: [1161, 513, 852], // elongated by its ~4 h spin: long, short (spin axis), middle
+        texture: null, // no public-domain map yet
+        color: 0xe6e4de,
     },
     {
         id: 'makemake',
@@ -225,10 +245,12 @@ export const BODIES = [
         orbitalSpeedKmS: 4.40,
         eccentricity: 0.161,
         inclinationDeg: 28.98,
+        ascendingNodeDeg: 79.62,
         axialTiltDeg: null,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/makemake.jpg',
+        texture: null, // no public-domain map yet
+        color: 0xc39a78,
     },
     {
         id: 'eris',
@@ -241,9 +263,11 @@ export const BODIES = [
         orbitalSpeedKmS: 3.44,
         eccentricity: 0.436,
         inclinationDeg: 44.04,
+        ascendingNodeDeg: 35.95,
         axialTiltDeg: 78,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: 'assets/maps/eris.jpg',
+        texture: null, // no public-domain map yet
+        color: 0xd8d6d2,
     },
 ];

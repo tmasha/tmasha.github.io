@@ -3,11 +3,15 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" href="/assets/icons/favicon.ico">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Thomas Masha</title>
+  <title>Thomas Masha | Software Engineer</title>
+  <meta name="description" content="Thomas Masha — Computer Science graduate from Texas A&amp;M University with experience in full-stack development, data pipelines, and cloud security.">
+  <meta name="theme-color" content="#06051a">
+  <link rel="icon" href="/assets/icons/favicon.ico">
 
-  <link href="https://fonts.googleapis.com/css?family=Raleway:700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 
   <script type="module" src="/main.js"></script>
   <link rel="stylesheet" href="/style.css">
@@ -15,188 +19,319 @@
 
 <body>
 
-  <canvas id="bg"></canvas>
+  <canvas id="bg" aria-hidden="true"></canvas>
 
-  <main>
+  <nav class="site-nav" aria-label="Primary">
+    <ul>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li id="nav-skills"><a href="#skills">Skills</a></li>
+      <li id="nav-education"><a href="#education">Education</a></li>
+      <li id="nav-hobbies"><a href="#interests">Hobbies</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
 
-    <header>
-      <h1 id="typewriter">Thomas Masha</h1>
-      <hr class="header-line">
-      <p id="subtitle">Recent Computer Science Graduate</p>
+  <main id="top">
+
+    <header class="hero">
+      <p class="eyebrow">Software Engineer · Katy, TX</p>
+      <h1>Thomas Masha</h1>
+      <p class="lede">
+        Computer Science graduate from Texas A&amp;M University. I build full-stack tools,
+        data pipelines, and secure cloud systems, with research experience in
+        transportation sensing and astronomy.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="mailto:tmashacs@gmail.com">Get in touch</a>
+        <a class="btn" href="https://linkedin.com/in/tmasha" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a class="btn" href="https://github.com/tmasha" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+      <a class="scroll-hint" href="#experience" aria-label="Scroll to experience">
+        <span>Scroll</span>
+        <span class="scroll-line" aria-hidden="true"></span>
+      </a>
     </header>
 
-    <section>
-      <div class="section-header">
-        <h2>Education</h2>
-        <hr class="header-line">
-        <p>Texas A&amp;M University</p>
+    <section id="experience" aria-labelledby="experience-title">
+      <div class="section-heading">
+        <p class="section-index">01</p>
+        <h2 id="experience-title">Experience</h2>
       </div>
 
-      <div class="section-content">
-        <div class="card experience-item">
-          <h3 class="job-title">B.S. in Computer Science</h3>
-          <p class="job-location">College Station, TX</p>
-          <span class="date-box">Aug. 2022 - May 2026</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li><b>Minors:</b> Cybersecurity; Game Design &amp; Development</li>
-            <li><b>Academic honors:</b> Magna Cum Laude</li>
-            <li><b>GPA:</b> 3.73/4.00</li>
-            <li><b>Organizations:</b> Aggie Coding Club (Project Manager); DJs of Aggieland (Treasurer)</li>
+      <div class="timeline">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Undergraduate Research Intern</h3>
+              <p class="org">National Laboratory of the Rockies (NLR) · Infrastructure Perception and Control Lab</p>
+            </div>
+            <div class="meta">
+              <span class="date">Jan 2025 – Jul 2025</span>
+              <span class="place">Golden, CO</span>
+            </div>
+          </div>
+          <ul class="bullets">
+            <li>Built a live traffic dashboard with <strong>Flask, React, and SQLite</strong> processing <strong>2,500+ sensor data points per hour</strong> from radar, lidar, and cameras, tested at seven Colorado Springs intersections.</li>
+            <li>Contributed to a Python package using <strong>Kalman filtering</strong> and trained an ML model to interpolate vehicle movement across sensors with different refresh rates.</li>
+            <li>Standardized sensor data in a shared backend schema, enabling the dashboard to compare sources in one view.</li>
+            <li>Published a Transportation Research Board conference paper on traffic flow and national energy savings; presented at the NLR intern poster session.</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>Python</li><li>Flask</li><li>React</li><li>SQLite</li><li>Kalman filtering</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Undergraduate Research Assistant</h3>
+              <p class="org">Texas A&amp;M University · Physics and Astronomy</p>
+            </div>
+            <div class="meta">
+              <span class="date">Jul 2023 – Dec 2024</span>
+              <span class="place">College Station, TX</span>
+            </div>
+          </div>
+          <ul class="bullets">
+            <li>Analyzed <strong>10,000+ astronomical objects</strong> and flagged <strong>40 high-priority supernova candidates</strong> for NASA Swift Observatory follow-up.</li>
+            <li>Built a Python pipeline with Pandas and APIs to streamline cleaning, deduplication, and expansion of a supernova database.</li>
+            <li>Studied the ultraviolet properties of Swift supernovae and presented findings at a faculty and student poster session.</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>Python</li><li>Pandas</li><li>REST APIs</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h3>Tutor</h3>
+              <p class="org">Spartan-Tutoring LLC</p>
+            </div>
+            <div class="meta">
+              <span class="date">Jun 2023 – Dec 2024</span>
+              <span class="place">College Station, TX</span>
+            </div>
+          </div>
+          <ul class="bullets">
+            <li>Helped nine one-on-one calculus and computer science students improve their grades by <strong>one letter grade on average</strong>.</li>
+            <li>Led weekly two-hour engineering drop-in sessions for <strong>15 Corps of Cadets students</strong>.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <p class="section-index">02</p>
+        <h2 id="projects-title">Projects</h2>
+      </div>
+
+      <div class="grid">
+        <article class="card card-feature">
+          <p class="badge">2nd place · Business category, Student Research Week</p>
+          <div class="card-head">
+            <div>
+              <h3>Cloud Security Framework for Agentic AI</h3>
+              <p class="org">Senior capstone for BizMetric</p>
+            </div>
+            <div class="meta"><span class="date">Jan 2026 – May 2026</span></div>
+          </div>
+          <ul class="bullets">
+            <li>Designed an AI governance platform on <strong>Azure API Management</strong> enforcing authentication, authorization, and rate limiting; blocked <strong>31 of 31</strong> adversarial tests with <strong>100% audit logging</strong> and policy checks under 10 ms.</li>
+            <li>Built a React compliance dashboard and secure chat interface for real-time security metrics and audit events.</li>
+            <li>Secured MCP servers on a private network with Entra ID identity and gathered requirements on-site with BizMetric.</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>Azure API Management</li><li>Entra ID</li><li>React</li><li>MCP</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <p class="badge badge-muted">In progress</p>
+          <div class="card-head">
+            <div>
+              <h3>Pulsar</h3>
+              <p class="org">Personal project</p>
+            </div>
+            <div class="meta"><span class="date">Aug 2025 – Present</span></div>
+          </div>
+          <ul class="bullets">
+            <li>Developing a to-scale 3D space simulation in C++ and OpenGL.</li>
+            <li>Implementing orbital mechanics using astrophysics-based algorithms.</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>C++</li><li>OpenGL</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <p class="badge badge-muted">Creativity Award · Spring 2023</p>
+          <div class="card-head">
+            <div>
+              <h3>Virtual eSports Coach</h3>
+              <p class="org">Aggie Coding Club</p>
+            </div>
+            <div class="meta"><span class="date">Jan 2023 – Dec 2023</span></div>
+          </div>
+          <ul class="bullets">
+            <li>Co-led a full-stack app analyzing <strong>thousands of live competitive-shooter matches</strong> through official APIs to give players improvement guidance.</li>
+            <li>Used <strong>PyTorch</strong> to extract reaction time and accuracy from uploaded gameplay footage, measuring stats unavailable through the API.</li>
+            <li>Managed planning, milestones, and delegation for a <strong>10-person team</strong>; self-taught React in under a month.</li>
+          </ul>
+          <ul class="tags" aria-label="Technologies">
+            <li>PyTorch</li><li>React</li><li>Python</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title">
+      <div class="section-heading">
+        <p class="section-index">03</p>
+        <h2 id="skills-title">Skills</h2>
+      </div>
+
+      <div class="card skills">
+        <div class="skill-group">
+          <h3>Languages</h3>
+          <ul class="tags">
+            <li>Python</li><li>C</li><li>C++</li><li>C#</li><li>Java</li><li>Go</li><li>JavaScript</li><li>SQL</li><li>HTML</li><li>CSS</li><li>x86 Assembly</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Web &amp; Cloud</h3>
+          <ul class="tags">
+            <li>React</li><li>Vue</li><li>Flask</li><li>Docker</li><li>Azure API Management</li><li>Entra ID</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Data &amp; ML</h3>
+          <ul class="tags">
+            <li>Pandas</li><li>PyTorch</li><li>Kalman filtering</li><li>PostgreSQL</li><li>MySQL</li><li>SQLite</li><li>MongoDB</li>
+          </ul>
+        </div>
+        <div class="skill-group">
+          <h3>Tools</h3>
+          <ul class="tags">
+            <li>Git</li><li>Linux</li><li>Windows</li><li>Unity</li><li>Microsoft Office</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <section>
-      <div class="section-header">
-        <h2>Skills</h2>
-        <hr class="section-line">
-        <p>Technologies and tools I've worked with</p>
+    <section id="education" aria-labelledby="education-title">
+      <div class="section-heading">
+        <p class="section-index">04</p>
+        <h2 id="education-title">Education</h2>
       </div>
 
-      <div class="section-content">
-        <div class="card">
-          <ul class="experience-bullets">
-            <li><b>Languages:</b> Python, C, C++, C#, Java, x86 Assembly, JavaScript, HTML, CSS, SQL, Go</li>
-            <li><b>Web &amp; Cloud:</b> React, Vue, Flask, Docker, Azure API Management, Entra ID</li>
-            <li><b>Data &amp; ML:</b> Pandas, PyTorch, Kalman filtering, PostgreSQL, MySQL, SQLite, MongoDB</li>
-            <li><b>Tools:</b> Git, Linux, Windows, Unity, Microsoft Office</li>
-          </ul>
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h3>B.S. in Computer Science</h3>
+            <p class="org">Texas A&amp;M University</p>
+          </div>
+          <div class="meta">
+            <span class="date">Aug 2022 – May 2026</span>
+            <span class="place">College Station, TX</span>
+          </div>
+        </div>
+        <dl class="facts">
+          <div><dt>Honors</dt><dd>Magna Cum Laude</dd></div>
+          <div><dt>GPA</dt><dd>3.73 / 4.00</dd></div>
+          <div><dt>Minors</dt><dd>Cybersecurity; Game Design &amp; Development</dd></div>
+          <div><dt>Organizations</dt><dd>Aggie Coding Club (Project Manager); DJs of Aggieland (Treasurer)</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section id="interests" aria-labelledby="interests-title">
+      <div class="section-heading">
+        <p class="section-index">05</p>
+        <h2 id="interests-title">Hobbies</h2>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card mini">
+          <h3>Music production</h3>
+          <p>Tracks released on independent record labels; I also DJ at events.</p>
+        </div>
+        <div class="card mini">
+          <h3>Audiovisual</h3>
+          <p>Live visuals and video edits with Resolume, TouchDesigner, and DaVinci Resolve.</p>
+        </div>
+        <div class="card mini">
+          <h3>Astrophotography</h3>
+          <p>Capturing the night sky and exploring astronomy.</p>
+        </div>
+        <div class="card mini">
+          <h3>Graphic design</h3>
+          <p>Visual design for a range of media.</p>
         </div>
       </div>
     </section>
 
-    <section>
-      <div class="section-header">
-        <h2>Experience</h2>
-        <hr class="section-line">
-        <p>My professional and research experience</p>
-      </div>
-
-      <div class="section-content">
-        <div class="card experience-item">
-          <h3 class="job-title">Undergraduate Research Intern</h3>
-          <p class="job-location">Infrastructure Perception and Control Lab · National Laboratory of the Rockies (NLR) · Golden, CO</p>
-          <span class="date-box">Jan. 2025 - July 2025</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Built a live traffic dashboard with <b>Flask, React, and SQLite</b> to process <b>2,500+ sensor data points per hour</b> from radar, lidar, and cameras, tested at seven Colorado Springs intersections</li>
-            <li>Contributed to a Python package using <b>Kalman filtering</b> and trained an ML model to interpolate vehicle movement across sensors with different refresh rates</li>
-            <li>Standardized sensor data in a shared backend schema, enabling the dashboard to compare sources in one view</li>
-            <li>Published a Transportation Research Board conference paper on traffic flow and national energy savings; presented at the NLR intern poster session</li>
-          </ul>
-        </div>
-
-        <div class="card experience-item">
-          <h3 class="job-title">Undergraduate Research Assistant</h3>
-          <p class="job-location">Physics and Astronomy, Texas A&amp;M University · College Station, TX</p>
-          <span class="date-box">July 2023 - Dec. 2024</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Analyzed <b>10,000+ astronomical objects</b> and flagged <b>40 high-priority supernova candidates</b> for NASA Swift Observatory follow-up</li>
-            <li>Built a Python pipeline with Pandas and APIs to streamline cleaning, deduplication, and expansion of a supernova database</li>
-            <li>Studied the ultraviolet properties of Swift supernovae and presented findings at a faculty and student poster session</li>
-          </ul>
-        </div>
-
-        <div class="card experience-item">
-          <h3 class="job-title">Tutor</h3>
-          <p class="job-location">Spartan-Tutoring LLC</p>
-          <p class="job-location">College Station, TX</p>
-          <span class="date-box">June 2023 - Dec. 2024</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Helped nine one-on-one calculus and computer science students improve their grades by <b>one letter grade on average</b></li>
-            <li>Led weekly two-hour engineering drop-in sessions for <b>15 Corps of Cadets students</b></li>
-          </ul>
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <div class="card contact-card">
+        <p class="section-index">06</p>
+        <h2 id="contact-title">Let’s work together</h2>
+        <p class="lede">I’m always happy to talk about new roles, projects, or ideas. The fastest way to reach me is by email.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="mailto:tmashacs@gmail.com">tmashacs@gmail.com</a>
+          <a class="btn" href="https://linkedin.com/in/tmasha" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          <a class="btn" href="tel:+12817047914">(281) 704-7914</a>
         </div>
       </div>
     </section>
 
-    <section>
-      <div class="section-header">
-        <h2>Projects</h2>
-        <hr class="section-line">
-        <p>Selected projects and collaborations</p>
-      </div>
-
-      <div class="section-content">
-        <div class="card experience-item">
-          <h3 class="job-title">Cloud Security Framework for Agentic AI</h3>
-          <p class="job-location">Senior capstone for BizMetric · 2nd place, Business category, Student Research Week</p>
-          <span class="date-box">Jan. 2026 - May 2026</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Designed an AI governance platform on <b>Azure API Management</b> enforcing authentication, authorization, and rate limiting; blocked <b>31 of 31</b> adversarial tests with <b>100% audit logging</b> and policy checks under 10 ms</li>
-            <li>Built a React compliance dashboard and secure chat interface for real-time security metrics and audit events</li>
-            <li>Secured MCP servers on a private network with Entra ID identity and gathered requirements on-site with BizMetric</li>
-          </ul>
-        </div>
-
-        <div class="card experience-item">
-          <h3 class="job-title">Pulsar (WIP)</h3>
-          <p class="job-location">Personal Project</p>
-          <span class="date-box">Aug. 2025 - Present</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Developing a to-scale 3D space simulation using C++ and OpenGL</li>
-            <li>Implementing orbital mechanics using astrophysics-based algorithms</li>
-          </ul>
-        </div>
-
-        <div class="card experience-item">
-          <h3 class="job-title">Virtual eSports Coach</h3>
-          <p class="job-location">Aggie Coding Club · Creativity Award, Spring 2023</p>
-          <span class="date-box">Jan. 2023 - Dec. 2023</span>
-          <hr class="experience-divider">
-          <ul class="experience-bullets">
-            <li>Co-led a full-stack app analyzing <b>thousands of live competitive-shooter matches</b> through official APIs to give players improvement guidance</li>
-            <li>Used <b>PyTorch</b> to extract reaction time and accuracy from uploaded gameplay footage, measuring stats unavailable through the API</li>
-            <li>Managed planning, milestones, and delegation for a <b>10-person team</b>; self-taught React in under a month</li>
-          </ul>
-        </div>
-
-      </div>
-
-    </section>
-
-    <section>
-      <div class="section-header">
-        <h2>Interests</h2>
-        <hr class="section-line">
-        <p>Creative work and interests</p>
-      </div>
-
-      <div class="section-content">
-        <div class="card">
-          <ul class="experience-bullets">
-            <li><b>Music production:</b> I have released tracks on independent record labels and DJ at various events!</li>
-            <li><b>Audiovisual:</b> I create live visuals and video edits for music and other projects using Resolume, TouchDesigner, and DaVinci Resolve!</li>
-            <li><b>Astrophotography:</b> I enjoy capturing the night sky and exploring astronomy!</li>
-            <li><b>Graphic design:</b> I enjoy creating visual designs for various media!</li>
-          </ul>
-        </div>
-      </div>
-
-    </section>
-
-    <section>
-      <div class="section-header">
-        <h2>Contact</h2>
-        <hr class="section-line">
-        <p>Get in touch</p>
-      </div>
-
-      <div class="section-content contact-content">
-        <p><b>Location:</b> Katy, TX</p>
-        <p><b>Email:</b> <a href="mailto:thomas8483828180@gmail.com">thomas8483828180@gmail.com</a></p>
-        <p><b>Phone:</b> <a href="tel:+12817047914">(281) 704-7914</a></p>
-        <p><b>LinkedIn:</b> <a href="https://linkedin.com/in/tmasha" target="_blank" rel="noopener noreferrer">linkedin.com/in/tmasha</a></p>
-      </div>
-    </section>
+    <footer class="site-footer">
+      <p>© 2026 Thomas Masha</p>
+      <p>Solar system built with <a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> · <a href="/credits.html">Map credits</a></p>
+    </footer>
 
   </main>
+
+  <div class="fly-hint" id="fly-hint" role="status">
+    <p class="fly-hint-title">Free-fly mode</p>
+    <ul>
+      <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</li>
+      <li><kbd>Mouse</kbd> Look around</li>
+      <li><kbd>Scroll</kbd> Zoom in / out</li>
+      <li><kbd>E</kbd><kbd>Q</kbd> Up / down</li>
+      <li><kbd>Shift</kbd> Boost</li>
+      <li><kbd>Click</kbd> Focus on a planet</li>
+      <li><kbd>Click</kbd> again to follow</li>
+      <li><kbd>Look away</kbd> Release focus</li>
+      <li><kbd>Esc</kbd> Release mouse, again to exit</li>
+    </ul>
+    <p class="fly-hint-resume">Click a planet or its label for info, or empty space to look around</p>
+  </div>
+
+  <div class="body-labels" id="body-labels"></div>
+
+  <div class="fly-crosshair" id="fly-crosshair" aria-hidden="true">
+    <span class="fly-crosshair-dot"></span>
+    <span class="fly-crosshair-label" id="fly-crosshair-label"></span>
+  </div>
+
+  <aside class="body-card" id="body-card" aria-live="polite" aria-label="Selected body">
+    <button type="button" class="body-card-close" id="body-card-close" aria-label="Close">
+      <i data-lucide="x" aria-hidden="true"></i>
+    </button>
+    <p class="fly-hint-title" id="body-card-type"></p>
+    <h3 class="body-card-name" id="body-card-name"></h3>
+    <p class="body-card-blurb" id="body-card-blurb"></p>
+    <dl class="body-card-facts" id="body-card-facts"></dl>
+    <div class="body-card-moons" id="body-card-moons" hidden></div>
+    <p class="body-card-status" id="body-card-status"></p>
+  </aside>
+
+  <button type="button" class="fly-toggle" id="fly-toggle" aria-pressed="false" aria-label="Enter free-fly mode">
+    <i data-lucide="rocket" class="icon-enter" aria-hidden="true"></i>
+    <i data-lucide="x" class="icon-exit" aria-hidden="true"></i>
+  </button>
 
 </body>
 
