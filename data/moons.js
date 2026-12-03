@@ -24,8 +24,8 @@ export const MOONS = [
 	{ id: 'moon', name: 'Moon', parent: 'earth', radiusKm: 1737.4, distKm: 384399, orbitalDays: 27.321661, inclinationDeg: 5.145, plane: 'ecliptic', color: 0xaaaaaa, map: true },
 
 	// Mars
-	{ id: 'phobos', name: 'Phobos', parent: 'mars', radiusKm: 11.267, distKm: 9376, orbitalDays: 0.31891, inclinationDeg: 1.093, color: 0x7a6a5a },
-	{ id: 'deimos', name: 'Deimos', parent: 'mars', radiusKm: 6.2, distKm: 23463.2, orbitalDays: 1.263, inclinationDeg: 0.93, color: 0x8a7a68 },
+	{ id: 'phobos', name: 'Phobos', parent: 'mars', radiusKm: 11.267, distKm: 9376, orbitalDays: 0.31891, inclinationDeg: 1.093, color: 0x7a6a5a, map: true },
+	{ id: 'deimos', name: 'Deimos', parent: 'mars', radiusKm: 6.2, distKm: 23463.2, orbitalDays: 1.263, inclinationDeg: 0.93, color: 0x8a7a68, map: true },
 
 	// Jupiter: the four Galilean moons
 	{ id: 'io', name: 'Io', parent: 'jupiter', radiusKm: 1821.6, distKm: 421700, orbitalDays: 1.769138, inclinationDeg: 0.05, color: 0xd8c060, map: true },

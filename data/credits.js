@@ -129,6 +129,18 @@ export const CREDITS = [
 				notes: 'The 2025 colour map (lroc_color_16bit_srgb_4k.tif), reduced to 8-bit colour. The poles, beyond what the camera could see, were filled by NASA from laser altimeter brightness data. The 2019 map is kept in alt-maps/ in the repository.',
 			},
 			{
+				body: 'Phobos', file: 'moons/mars/phobos.jpg',
+				source: 'Phil Stooke, University of Western Ontario (Stooke Small Bodies Maps, NASA Planetary Data System), from Viking and Mars Express images, controlled by DLR', licence: 'Public domain',
+				url: 'https://commons.wikimedia.org/wiki/File:Phobos_Viking_Mosaic_DLRcontrol_7200.jpg',
+				notes: 'Grayscale, tinted and darkened towards Phobos\'s real colour. Archived by NASA\'s Planetary Data System; the USGS lists no use constraints. Phobos is not round, so a flat map wrapped on a sphere is only an approximation.',
+			},
+			{
+				body: 'Deimos', file: 'moons/mars/deimos.jpg',
+				source: 'NASA / JPL / Solar System Simulator (from Viking images)', licence: 'Public domain',
+				url: 'https://science.nasa.gov/3d-resources/mars-deimos/',
+				notes: 'Grayscale, tinted and darkened towards Deimos\'s real colour. Deimos is not round, so a flat map wrapped on a sphere is only an approximation.',
+			},
+			{
 				body: 'Io', file: 'moons/jupiter/io.jpg',
 				source: 'NASA / JPL / USGS (Galileo SSI and Voyager)', licence: 'Public domain',
 				url: 'https://astrogeology.usgs.gov/search/map/io_voyager_galileo_ssi_global_mosaic_1km',
