@@ -55,6 +55,7 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	const systems = []; // { parent, lines: [] } for fading orbit lines per planet
 	const orbiting = []; // { pivot, radsPerDay }
 	const reach = new Map(); // planet id -> outermost moon orbit radius
+	const binaries = []; // { planet, frame, moon, offset }: planets circling a centre they share with a moon
 
 	for (const m of moons) {
 		const parent = bodyObjects.get(m.parent);
@@ -88,9 +89,20 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 		const parentRadius = parent.body.geometry.parameters.radius;
 		const distance = sceneDistance(m.distKm, parent.data.radiusKm, parentRadius);
 		reach.set(m.parent, Math.max(reach.get(m.parent) ?? 0, distance));
-		const line = createOrbitLine(distance);
+		const system = systems.find(s => s.parent === m.parent);
+		// a binary pair circles a shared centre, which stays on the planet's
+		// orbit: the moon circles it, and the planet does too, on the far side.
+		// the centre keeps its true distance in planet radii; the moon takes the
+		// rest of the (compressed) gap between them
+		const offset = m.barycentreKm ? parentRadius * m.barycentreKm / parent.data.radiusKm : 0;
+		const line = createOrbitLine(distance - offset);
 		plane.add(line);
-		systems.find(s => s.parent === m.parent).lines.push(line);
+		system.lines.push(line);
+		if (offset) {
+			const planetLine = createOrbitLine(offset);
+			plane.add(planetLine);
+			system.lines.push(planetLine);
+		}
 
 		// the moon sits on a rotating arm, so it always faces its planet
 		const pivot = new THREE.Object3D();
@@ -106,7 +118,7 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 			material.color.set(0xffffff);
 		}
 		const mesh = new THREE.Mesh(new THREE.SphereGeometry(scaleRadius(m.radiusKm), 32, 16), material);
-		mesh.position.set(distance, 0, 0);
+		mesh.position.set(distance - offset, 0, 0);
 		// face the planet: the texture's prime meridian points back along the arm
 		mesh.rotation.y = Math.PI;
 		pivot.add(mesh);
@@ -116,6 +128,30 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 		const spin = Math.sign(parent.data.rotationDays) || 1;
 		orbiting.push({ pivot, radsPerDay: spin * (Math.PI * 2) / m.orbitalDays });
 		objects.set(m.id, { mesh, data: m });
+		if (offset) binaries.push({ planet: parent.body, frame: base, moon: mesh, offset });
+	}
+
+	const moonPos = new THREE.Vector3();
+	const centrePos = new THREE.Vector3();
+	const away = new THREE.Vector3();
+
+	/**
+	 * put each binary planet opposite its moon, the right distance from their
+	 * shared centre, and turn it so the same face always looks at the moon
+	 * (Pluto and Charon are locked face to face)
+	 */
+	function placeBinaries() {
+		for (const { planet, frame, moon, offset } of binaries) {
+			moon.updateWorldMatrix(true, false);
+			moon.getWorldPosition(moonPos);
+			frame.getWorldPosition(centrePos);
+			away.subVectors(centrePos, moonPos).normalize().multiplyScalar(offset * frame.getWorldScale(away.clone()).x);
+			planet.position.copy(planet.parent.worldToLocal(centrePos.add(away)));
+			// the moon's direction in the planet's equatorial frame gives the spin
+			// angle; the texture's prime meridian (the sub-Charon side) faces +x
+			const local = frame.worldToLocal(moonPos);
+			planet.rotation.y = Math.atan2(-local.z, local.x);
+		}
 	}
 
 	/**
@@ -125,6 +161,7 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	 */
 	function update(dt, shown) {
 		for (const o of orbiting) o.pivot.rotation.y += o.radsPerDay * daysPerSecond * dt;
+		placeBinaries();
 
 		const k = 1 - Math.exp(-ORBIT_FADE_RATE * dt);
 		for (const s of systems) {

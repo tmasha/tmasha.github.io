@@ -13,6 +13,8 @@
  * @param {number|null} ascendingNodeDeg - longitude of the ascending node in degrees (J2000): the
  *   direction, measured around the ecliptic, of the axis each orbit is tilted about
  * @param {number|null} axialTiltDeg - axial tilt in degrees
+ * @param {number} [moonCount] - all its known moons, not only the ones shown; from NASA's
+ *   moon pages, August 2026. new small moons are still being found, so these grow
  * @param {number|null} ringInnerKm - inner ring radius in km, or null
  * @param {number|null} ringOuterKm - outer ring radius in km, or null
  * @param {number[]} [semiAxesKm] - semi-axes in km for non-spherical bodies: [longest, spin axis, middle]
@@ -54,6 +56,7 @@ export const BODIES = [
         inclinationDeg: 7.00,
         ascendingNodeDeg: 48.33,
         axialTiltDeg: 0.0,
+        moonCount: 0,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/mercury.jpg',
@@ -71,6 +74,7 @@ export const BODIES = [
         inclinationDeg: 3.39,
         ascendingNodeDeg: 76.68,
         axialTiltDeg: 177.3,
+        moonCount: 0,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/venus.jpg',
@@ -88,6 +92,7 @@ export const BODIES = [
         inclinationDeg: 0,
         ascendingNodeDeg: -11.26,
         axialTiltDeg: 23.44,
+        moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/earth.jpg',
@@ -105,6 +110,7 @@ export const BODIES = [
         inclinationDeg: 1.85,
         ascendingNodeDeg: 49.56,
         axialTiltDeg: 25.19,
+        moonCount: 2,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/mars.jpg',
@@ -122,6 +128,7 @@ export const BODIES = [
         inclinationDeg: 1.31,
         ascendingNodeDeg: 100.46,
         axialTiltDeg: 3.12,
+        moonCount: 115,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/jupiter.jpg',
@@ -139,6 +146,7 @@ export const BODIES = [
         inclinationDeg: 2.48,
         ascendingNodeDeg: 113.67,
         axialTiltDeg: 26.73,
+        moonCount: 293,
         // the span of the ring texture, from just inside the C ring to just past
         // the A ring, so each band and gap lands at its true distance
         ringInnerKm: 70500,
@@ -158,6 +166,7 @@ export const BODIES = [
         inclinationDeg: 0.76,
         ascendingNodeDeg: 74.01,
         axialTiltDeg: 97.86,
+        moonCount: 29,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/uranus.jpg',
@@ -175,6 +184,7 @@ export const BODIES = [
         inclinationDeg: 1.77,
         ascendingNodeDeg: 131.78,
         axialTiltDeg: 28.32,
+        moonCount: 16,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/neptune.jpg',
@@ -194,6 +204,7 @@ export const BODIES = [
         inclinationDeg: 10.59,
         ascendingNodeDeg: 80.30,
         axialTiltDeg: 4,
+        moonCount: 0,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/ceres.jpg',
@@ -211,6 +222,7 @@ export const BODIES = [
         inclinationDeg: 17.14,
         ascendingNodeDeg: 110.30,
         axialTiltDeg: 119.6,
+        moonCount: 5,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/pluto.jpg',
@@ -228,6 +240,7 @@ export const BODIES = [
         inclinationDeg: 28.21,
         ascendingNodeDeg: 122.17,
         axialTiltDeg: 126,
+        moonCount: 2,
         ringInnerKm: null,
         ringOuterKm: null,
         semiAxesKm: [1161, 513, 852], // elongated by its ~4 h spin: long, short (spin axis), middle
@@ -246,6 +259,7 @@ export const BODIES = [
         inclinationDeg: 28.98,
         ascendingNodeDeg: 79.62,
         axialTiltDeg: null,
+        moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/makemake.jpg', // an artist's impression: no spacecraft has mapped it
@@ -263,6 +277,7 @@ export const BODIES = [
         inclinationDeg: 44.04,
         ascendingNodeDeg: 35.95,
         axialTiltDeg: 78,
+        moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/eris.jpg', // an artist's impression: no spacecraft has mapped it

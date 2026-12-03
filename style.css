@@ -961,6 +961,12 @@ main {
   color: var(--text-faint);
 }
 
+/* "+4 more": the moons too small to show */
+.body-card-more {
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+
 .body-card-chip:hover {
   color: var(--text);
   text-decoration: underline;

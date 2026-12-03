@@ -123,9 +123,12 @@ export function createBodyCard({ bodies, info, moonsOf = new Map(), onPick, onCl
 	function showRelated(b) {
 		const isMoon = b.parent && b.parent !== 'sun';
 		const planetId = isMoon ? b.parent : b.id;
-		const siblings = (moonsOf.get(planetId) ?? []).filter(m => m.id !== b.id);
+		const listed = moonsOf.get(planetId) ?? [];
+		const siblings = listed.filter(m => m.id !== b.id);
+		// the scene shows only the major moons; say how many more there are
+		const unlisted = Math.max(0, (byId.get(planetId)?.moonCount ?? 0) - listed.length);
 		related.replaceChildren();
-		related.hidden = !isMoon && siblings.length === 0;
+		related.hidden = !isMoon && siblings.length === 0 && unlisted === 0;
 		if (related.hidden) return;
 
 		if (isMoon) {
@@ -134,13 +137,22 @@ export function createBodyCard({ bodies, info, moonsOf = new Map(), onPick, onCl
 			label.textContent = 'Orbits';
 			related.append(label, bodyButton(byId.get(planetId)));
 		}
-		if (siblings.length) {
+		if (siblings.length || unlisted) {
 			const label = document.createElement('p');
 			label.className = 'body-card-related-label';
 			label.textContent = isMoon ? 'Other moons' : 'Moons';
 			const list = document.createElement('div');
 			list.className = 'body-card-chips';
 			list.append(...siblings.map(bodyButton));
+			if (unlisted) {
+				const more = document.createElement('span');
+				more.className = 'body-card-more';
+				// with none listed, "+2 more" would read oddly
+				more.textContent = listed.length
+					? `+${unlisted} more`
+					: `${unlisted} ${unlisted === 1 ? 'moon' : 'moons'}, not shown here`;
+				list.append(more);
+			}
 			related.append(label, list);
 		}
 	}

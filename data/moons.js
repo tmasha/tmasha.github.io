@@ -15,6 +15,8 @@
  * @property {number} color - surface colour, used when there is no map
  * @property {boolean} [map] - true if it has a texture, at
  *   public/assets/maps/moons/<parent>/<id>.jpg; plain colour otherwise
+ * @property {number} [barycentreKm] - for a moon heavy enough that its planet visibly
+ *   circles their shared centre of mass: that centre's distance from the planet's centre
  *
  * every moon here is tidally locked: it turns once per orbit, keeping one face
  * toward its planet
@@ -53,5 +55,7 @@ export const MOONS = [
 	{ id: 'triton', name: 'Triton', parent: 'neptune', radiusKm: 1353.4, distKm: 354759, orbitalDays: 5.876854, inclinationDeg: 156.885, color: 0xd8c8c0, map: true },
 
 	// Pluto
-	{ id: 'charon', name: 'Charon', parent: 'pluto', radiusKm: 606, distKm: 19591, orbitalDays: 6.3872, inclinationDeg: 0.0, color: 0x8a8580, map: true },
+	// Charon is an eighth of Pluto's mass, so the point the two circle together
+	// lies outside Pluto, 2,126 km from its centre: Pluto orbits it too
+	{ id: 'charon', name: 'Charon', parent: 'pluto', radiusKm: 606, distKm: 19591, orbitalDays: 6.3872, inclinationDeg: 0.0, color: 0x8a8580, map: true, barycentreKm: 2126 },
 ];
