@@ -78,6 +78,12 @@ export function createFlyMode({ camera, domElement, onExit, pickables = [], onSe
 	let flight = null;            // { from, t } while flying in to follow
 	let lookAway = 0;             // accumulated mouse travel since locking on
 	const followOffset = new THREE.Vector3();
+	// the followed body's orbit frame (the arm it rides on), last frame and now:
+	// the camera turns with it, so a fast moon like Phobos stays still on screen
+	const orbitQuat = new THREE.Quaternion();
+	const orbitQuatNow = new THREE.Quaternion();
+	const orbitTurn = new THREE.Quaternion();
+	const followUp = new THREE.Vector3(); // "up" for the view, turned with the orbit too
 	const selectedPos = new THREE.Vector3();
 	const lookMatrix = new THREE.Matrix4();
 	const lookQuat = new THREE.Quaternion();
@@ -191,6 +197,8 @@ export function createFlyMode({ camera, domElement, onExit, pickables = [], onSe
 		followOffset.subVectors(camera.position, selectedPos).normalize()
 			.multiplyScalar(Math.max(r * FOLLOW_RADII, r * FOLLOW_MIN_RADII + 0.5));
 		flight = { from: camera.position.clone(), t: 0 };
+		selected.object.parent.getWorldQuaternion(orbitQuat);
+		followUp.copy(up);
 		onSelect(selected.id, 'following');
 	}
 
@@ -358,6 +366,14 @@ export function createFlyMode({ camera, domElement, onExit, pickables = [], onSe
 		if (selected) selected.object.getWorldPosition(selectedPos);
 
 		if (following) {
+			// ride along with the body's orbit: turn the camera's offset, and its
+			// view, by however far the orbit frame turned since the last frame
+			selected.object.parent.getWorldQuaternion(orbitQuatNow);
+			orbitTurn.copy(orbitQuat).invert().premultiply(orbitQuatNow);
+			orbitQuat.copy(orbitQuatNow);
+			followOffset.applyQuaternion(orbitTurn);
+			followUp.applyQuaternion(orbitTurn);
+			if (!flight) camera.quaternion.premultiply(orbitTurn);
 			followGoal.addVectors(selectedPos, followOffset);
 			if (flight) {
 				// fly in along an eased path to a point that moves with the body
@@ -387,7 +403,7 @@ export function createFlyMode({ camera, domElement, onExit, pickables = [], onSe
 
 		if (selected) {
 			// swing the view onto the selected body and keep it centred
-			lookMatrix.lookAt(camera.position, selectedPos, up);
+			lookMatrix.lookAt(camera.position, selectedPos, following ? followUp : up);
 			lookQuat.setFromRotationMatrix(lookMatrix);
 			camera.quaternion.slerp(lookQuat, 1 - Math.exp(-LOCK_TURN_RATE * dt));
 		}
