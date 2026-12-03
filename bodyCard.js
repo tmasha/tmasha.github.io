@@ -30,7 +30,7 @@ function moonFacts(m, parent) {
 	return [
 		[`Distance from ${name}`, `${num(m.distKm)} km`],
 		['Orbit', m.inclinationDeg > 90 ? `${period} (retrograde)` : period],
-		['Rotation', 'Tidally locked'],
+		['Rotation', m.tumbles ? 'Chaotic: it tumbles' : 'Tidally locked'],
 	];
 }
 
@@ -42,7 +42,14 @@ function moonFacts(m, parent) {
 function factsFor(b, byId) {
 	const rows = [];
 	const earths = b.radiusKm / EARTH_RADIUS_KM;
-	rows.push(['Radius', `${num(b.radiusKm)} km · ${num(earths, earths < 10 ? 2 : 0)}× Earth`]);
+	if (b.semiAxesKm) {
+		// a lumpy body: its full length along each axis, longest first
+		const axes = [...b.semiAxesKm].sort((x, y) => y - x).map(km => num(km * 2));
+		rows.push(['Size', `${axes.join(' × ')} km`]);
+	} else {
+		const share = earths < 0.005 ? '<0.01' : num(earths, earths < 10 ? 2 : 0);
+		rows.push(['Radius', `${num(b.radiusKm)} km · ${share}× Earth`]);
+	}
 	// moons orbit a planet; planets and dwarf planets have the Sun as parent
 	if (b.parent && b.parent !== 'sun') return rows.concat(moonFacts(b, byId.get(b.parent)));
 	if (b.distKm > 0) {
@@ -89,7 +96,14 @@ export function createBodyCard({ bodies, info, moonsOf = new Map(), onPick, onCl
 			return;
 		}
 		const extra = info[id] ?? {};
-		type.textContent = extra.type ?? '';
+		// the label: where it sits (a numeral, or its place from the Sun), then what it is
+		const designation = document.createElement('span');
+		designation.className = 'body-card-designation';
+		designation.textContent = extra.designation ?? '';
+		const kind = document.createElement('span');
+		kind.className = 'body-card-kind';
+		kind.textContent = extra.kind ?? '';
+		type.replaceChildren(designation, kind);
 		name.textContent = b.name;
 		blurb.textContent = extra.blurb ?? '';
 		facts.replaceChildren(...factsFor(b, byId).map(([label, value]) => {

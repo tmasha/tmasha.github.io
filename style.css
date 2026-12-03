@@ -743,6 +743,37 @@ main {
   margin-bottom: 10px;
 }
 
+/* the info card's label: a glowing marker, the designation, then the kind */
+#body-card-type {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.body-card-designation {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.body-card-designation::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.body-card-kind {
+  color: var(--text-muted);
+  padding-left: 10px;
+  border-left: 1px solid var(--border-strong);
+}
+
 .fly-hint ul {
   display: grid;
   gap: 6px;

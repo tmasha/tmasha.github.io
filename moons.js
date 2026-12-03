@@ -54,6 +54,7 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	const objects = new Map();
 	const systems = []; // { parent, lines: [] } for fading orbit lines per planet
 	const orbiting = []; // { pivot, radsPerDay }
+	const tumbling = []; // meshes of moons that spin chaotically
 	const reach = new Map(); // planet id -> outermost moon orbit radius
 	const binaries = []; // { planet, frame, moon, offset }: planets circling a centre they share with a moon
 
@@ -119,8 +120,17 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 		}
 		const mesh = new THREE.Mesh(new THREE.SphereGeometry(scaleRadius(m.radiusKm), 32, 16), material);
 		mesh.position.set(distance - offset, 0, 0);
+		// a lumpy moon: stretch the sphere to its true proportions
+		if (m.semiAxesKm) {
+			const [longest, spinAxis, middle] = m.semiAxesKm.map(km => km / m.radiusKm);
+			mesh.scale.set(longest, spinAxis, middle);
+		}
 		// face the planet: the texture's prime meridian points back along the arm
 		mesh.rotation.y = Math.PI;
+		if (m.tumbles) {
+			mesh.rotation.set(Math.random() * Math.PI * 2, Math.random() * Math.PI * 2, Math.random() * Math.PI * 2);
+			tumbling.push(mesh);
+		}
 		pivot.add(mesh);
 
 		// moons orbit the way their planet spins; an inclination over 90°
@@ -161,6 +171,14 @@ export function createMoons({ moons, bodyObjects, scaleRadius, daysPerSecond, an
 	 */
 	function update(dt, shown) {
 		for (const o of orbiting) o.pivot.rotation.y += o.radsPerDay * daysPerSecond * dt;
+		// a tumbling moon turns about all three axes at unrelated rates, so its
+		// spin never settles: about once every 13 days, like Hyperion's
+		const days = daysPerSecond * dt;
+		for (const mesh of tumbling) {
+			mesh.rotation.x += (Math.PI * 2 / 19) * days;
+			mesh.rotation.y += (Math.PI * 2 / 13) * days;
+			mesh.rotation.z += (Math.PI * 2 / 31) * days;
+		}
 		placeBinaries();
 
 		const k = 1 - Math.exp(-ORBIT_FADE_RATE * dt);
