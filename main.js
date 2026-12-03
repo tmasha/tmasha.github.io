@@ -4,6 +4,7 @@ import { MOONS } from './data/moons.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { orbitAngle } from './ephemeris.js';
 import { loadColorMap, MAX_PIXEL_RATIO, MAX_ANISOTROPY as ANISOTROPY_LIMIT, BELT_DENSITY } from './performance.js';
 import { createIcons, Rocket, X } from 'lucide';
 import { createBodyLabels } from './bodyLabels.js';
@@ -41,6 +42,11 @@ const END_ROTATION_X = -0.35;
 // runs at the same speed on every display refresh rate
 const ORBIT_DAYS_PER_SECOND = 1;      // Mercury orbits in ~88 s, Earth in ~6 min
 const ROTATION_DAYS_PER_SECOND = 0.025; // Earth spins once in ~40 s
+
+// the simulated date: orbits start at today's real positions, then move on at
+// ORBIT_DAYS_PER_SECOND, and the fly-mode readout counts the days
+const SIM_START = new Date();
+let simDays = 0;
 
 // body radii use a compressed (square-root) scale: size order stays true
 // (Sun > Jupiter > Saturn > ... > Ceres) while small bodies stay visible.
@@ -376,9 +382,9 @@ for (const b of BODIES) {
 	// apply axial tilt and inclination immediately
 	applyOrbitOrientation(created, b.axialTiltDeg, b.inclinationDeg, b.ascendingNodeDeg);
 
-	// randomize initial planet rotational and orbital positions
-	const randomPhase = Math.random() * TWO_PI;
-	created.pivot.rotation.y = randomPhase;
+	// start each body where it really is today, measured along its orbit from
+	// the ascending node; spin phase is still random
+	created.pivot.rotation.y = orbitAngle(b.id, SIM_START, b.ascendingNodeDeg ?? 0) ?? Math.random() * TWO_PI;
 	created.body.rotation.y += Math.random() * TWO_PI;
 }
 
@@ -544,6 +550,20 @@ onWindowResize();
 // ---------------------
 // main animation loop
 // ---------------------
+const simDateEl = document.getElementById('sim-date');
+const simDateFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+let shownSimDay = -1;
+
+/** show the simulated date in fly mode, rewriting it only when the day changes */
+function updateSimDate() {
+	const day = Math.floor(simDays);
+	if (day === shownSimDay || !simDateEl) return;
+	shownSimDay = day;
+	const date = new Date(SIM_START.getTime() + day * 86400000);
+	const label = day === 0 ? 'today' : `+${day.toLocaleString()} ${day === 1 ? 'day' : 'days'}`;
+	simDateEl.innerHTML = `<strong>${simDateFormat.format(date)}</strong> · ${label} · 1 day per second`;
+}
+
 function animate() {
 	requestAnimationFrame(animate);
 
@@ -562,6 +582,9 @@ function animate() {
 		// advance rotation for all bodies; orbital advance only when yearLength != null
 		advanceRotationAndOrbit(obj, dayLength, yearLength, dt);
 	}
+
+	simDays += ORBIT_DAYS_PER_SECOND * dt;
+	updateSimDate();
 
 	for (const obj of bodyObjects.values()) obj.ringShadows?.update();
 	belts.update(dt);
