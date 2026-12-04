@@ -4,7 +4,7 @@ import { MOONS } from './data/moons.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
-import { orbitAngle } from './ephemeris.js';
+import { orbitState } from './ephemeris.js';
 import { createTimeControl } from './timeControl.js';
 import { loadColorMap, MAX_PIXEL_RATIO, MAX_ANISOTROPY as ANISOTROPY_LIMIT, BELT_DENSITY } from './performance.js';
 import { createIcons, Rocket, X } from 'lucide';
@@ -54,6 +54,8 @@ const RADIUS_SCALE = 0.0125;
 const RADIUS_EXPONENT = 0.5;
 const scaleRadius = (km) => RADIUS_SCALE * Math.pow(km, RADIUS_EXPONENT);
 const DISTANCE_SCALE = 4e-7; // used to scale orbital distances
+const KM_PER_AU = 149597870.7;
+const AU = KM_PER_AU * DISTANCE_SCALE; // one AU in scene units
 
 const NIGHT_LIGHTS_INTENSITY = 1.3; // brightness of Earth's city lights
 
@@ -86,8 +88,12 @@ function loadColorTexture(path) {
 // ---------------------
 const scene = new THREE.Scene();
 
-// ensure the camera far plane covers the outermost bodies
-const maxScaledDist = Math.max(...BODIES.map(b => b.distKm * DISTANCE_SCALE));
+// ensure the camera far plane covers the outermost orbits, out to their
+// farthest points (Sedna's reaches ~1,000 AU)
+const maxScaledDist = Math.max(...BODIES.map((b) => {
+	const orbit = orbitState(b.id, new Date());
+	return orbit ? orbit.a * (1 + orbit.e) * AU : b.distKm * DISTANCE_SCALE;
+}));
 const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, Math.max(1000, maxScaledDist * 2));
 camera.position.set(INIT_X, INIT_Y, INIT_Z);
 
@@ -213,16 +219,22 @@ function createRing(bodyName, ringRadii) {
 }
 
 /**
- * create body orbit torus
- * @param {number} distance - body distance from Sun in AU
- * @returns {Object} the created orbit mesh
+ * an orbit line: an ellipse with the Sun at one focus, or a circle for a body
+ * without orbital elements
+ * @param {number} distance - circle radius in scene units, when there's no shape
+ * @param {Object|null} shape - orbitState's a (AU), e and perihelion angle
+ * @returns {THREE.LineLoop} the orbit line
  */
-function createOrbit(distance) {
+function createOrbit(distance, shape) {
 	// a thin 1px line instead of a torus, which read as a thick white tube up close
 	const points = [];
+	const semiLatus = shape ? shape.a * (1 - shape.e * shape.e) * AU : distance;
 	for (let i = 0; i < ORBIT_SEGMENTS; i++) {
+		// angle from the node, in the direction bodies travel: the line is
+		// turned flat below, and this sign keeps it matched to the pivot's angle
 		const a = (i / ORBIT_SEGMENTS) * TWO_PI;
-		points.push(new THREE.Vector3(Math.cos(a) * distance, Math.sin(a) * distance, 0));
+		const r = shape ? semiLatus / (1 + shape.e * Math.cos(a - shape.perihelion)) : distance;
+		points.push(new THREE.Vector3(Math.cos(a) * r, -Math.sin(a) * r, 0));
 	}
 	const orbitGeom = new THREE.BufferGeometry().setFromPoints(points);
 	const orbitMat = new THREE.LineBasicMaterial({
@@ -291,7 +303,7 @@ function createBody(data, bodyRadius, distance, ringRadii) {
 	pivot.add(body);
 	node.add(pivot);
 	body.position.set(distance, 0, 0);
-	const orbit = createOrbit(distance);
+	const orbit = createOrbit(distance, orbitState(data.id, new Date(), data.ascendingNodeDeg ?? 0));
 	node.add(orbit);
 	orbit.rotation.x += 0.5 * Math.PI;
 
@@ -325,7 +337,7 @@ function createStarfield() {
 	const colors = new Float32Array(STAR_COUNT * 3);
 	const tint = new THREE.Color();
 	for (let i = 0; i < STAR_COUNT; i++) {
-		// on a shell beyond the outermost orbit (Eris, ~4,100 units) and inside
+		// on a shell beyond the outermost orbit (Sedna's reaches ~61,000 units out) and inside
 		// the camera's far plane
 		positions.set(randOnShell(maxScaledDist * 1.3, maxScaledDist * 1.9), i * 3);
 		const brightness = THREE.MathUtils.randFloat(0.35, 1);
@@ -414,8 +426,14 @@ function placeBody(obj, date, days) {
 	const b = obj.data;
 	// the Sun has no orbit in this model; bodies without elements circle evenly
 	if (b.orbitalDays != null) {
-		obj.pivot.rotation.y = orbitAngle(b.id, date, b.ascendingNodeDeg ?? 0)
-			?? obj.spin0 + (TWO_PI * days) / b.orbitalDays;
+		const orbit = orbitState(b.id, date, b.ascendingNodeDeg ?? 0);
+		obj.pivot.rotation.y = orbit ? orbit.angle : obj.spin0 + (TWO_PI * days) / b.orbitalDays;
+		// along an ellipse, the distance from the Sun changes too; the frames
+		// the moons ride on follow
+		const r = orbit ? orbit.distanceAu * AU : b.distKm * DISTANCE_SCALE;
+		obj.body.position.set(r, 0, 0);
+		obj.moonFrame?.position.set(r, 0, 0);
+		obj.eclipticFrame?.position.set(r, 0, 0);
 	}
 	if (b.id === 'earth') {
 		// Earth turns to the real time of day: at 12:00 UTC the prime meridian
@@ -532,7 +550,7 @@ const flyMode = createFlyMode({
 const bodyLabels = createBodyLabels({
 	camera,
 	bodies: [
-		...planetTargets.map(t => ({ ...t, dwarf: BODY_INFO[t.id]?.kind === 'Dwarf planet' })),
+		...planetTargets.map(t => ({ ...t, dwarf: /dwarf planet/i.test(BODY_INFO[t.id]?.kind ?? '') })),
 		...moonTargets,
 	],
 	onClick: (id) => flyMode.select(id),
