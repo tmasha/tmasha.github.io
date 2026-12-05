@@ -331,16 +331,13 @@ h3 {
   gap: 16px;
 }
 
+/* projects stack one full-width card per row; .grid-2 sits two to a row */
 .grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.grid-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.grid .card-feature {
-  grid-column: 1 / -1;
-}
-
-.grid-2 .card {
-  grid-column: auto;
 }
 
 .card-head {
