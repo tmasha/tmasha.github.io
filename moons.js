@@ -9,6 +9,7 @@ const ORBIT_SEGMENTS = 128;
 const ORBIT_COLOR = 0x818cf8;
 const ORBIT_OPACITY = 0.3;  // moon orbit lines, while their planet is focused
 const ORBIT_FADE_RATE = 6;  // how quickly moon orbit lines fade in and out
+const BARYCENTRE_CLEARANCE = 1.15; // a binary's shared centre sits at least this many planet radii out
 
 /**
  * orbit distance in the scene. true distances would put most moons inside
@@ -97,9 +98,14 @@ export function createMoons({ moons, bodyObjects, scaleRadius, anisotropy }) {
 		const system = systems.find(s => s.parent === m.parent);
 		// a binary pair circles a shared centre, which stays on the planet's
 		// orbit: the moon circles it, and the planet does too, on the far side.
-		// the centre keeps its true distance in planet radii; the moon takes the
-		// rest of the (compressed) gap between them
-		const offset = m.barycentreKm ? parentRadius * m.barycentreKm / parent.data.radiusKm : 0;
+		// the centre takes its true share of the (compressed) gap between them,
+		// so the lighter moon swings wider, but stays just outside the planet,
+		// as the real one does; it never goes further out than its true
+		// distance in planet radii
+		const trueOffset = parentRadius * (m.barycentreKm ?? 0) / parent.data.radiusKm;
+		const offset = m.barycentreKm
+			? Math.min(trueOffset, Math.max(distance * m.barycentreKm / m.distKm, parentRadius * BARYCENTRE_CLEARANCE))
+			: 0;
 		const line = createOrbitLine(distance - offset);
 		plane.add(line);
 		system.lines.push(line);

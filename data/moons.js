@@ -62,4 +62,15 @@ export const MOONS = [
 	// Charon is an eighth of Pluto's mass, so the point the two circle together
 	// lies outside Pluto, 2,126 km from its centre: Pluto orbits it too
 	{ id: 'charon', name: 'Charon', parent: 'pluto', radiusKm: 606, distKm: 19591, orbitalDays: 6.3872, inclinationDeg: 0.0, color: 0x8a8580, map: true, barycentreKm: 2126 },
+
+	// Orcus: Vanth is big for a moon, about a sixth of Orcus's mass, so like
+	// Charon it pulls the shared centre out of Orcus, and the two are locked
+	// face to face
+	{ id: 'vanth', name: 'Vanth', parent: 'orcus', radiusKm: 221, distKm: 8980, orbitalDays: 9.5393, inclinationDeg: 0.0, color: 0x9c8070, barycentreKm: 1240 },
+
+	// Quaoar
+	{ id: 'weywot', name: 'Weywot', parent: 'quaoar', radiusKm: 100, distKm: 13289, orbitalDays: 12.431, inclinationDeg: 14, plane: 'ecliptic', color: 0x8a7a70 },
+
+	// Gonggong: Xiangliu's orbit is steeply tilted to the ecliptic
+	{ id: 'xiangliu', name: 'Xiangliu', parent: 'gonggong', radiusKm: 50, distKm: 24021, orbitalDays: 25.22, inclinationDeg: 83, plane: 'ecliptic', color: 0x8a6a5a },
 ];

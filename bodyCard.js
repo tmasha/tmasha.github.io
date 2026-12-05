@@ -16,7 +16,9 @@ function formatRotation(days) {
 
 /** orbital period as days within two years, otherwise years */
 function formatYear(days) {
-	return days < 730 ? `${num(days)} Earth days` : `${num(days / 365.25, 1)} Earth years`;
+	const years = days / 365.25;
+	if (days < 730) return `${num(days)} Earth days`;
+	return `${num(years, years < 1000 ? 1 : 0)} Earth years`;
 }
 
 /**
@@ -53,8 +55,9 @@ function factsFor(b, byId) {
 	// moons orbit a planet; planets and dwarf planets have the Sun as parent
 	if (b.parent && b.parent !== 'sun') return rows.concat(moonFacts(b, byId.get(b.parent)));
 	if (b.distKm > 0) {
-		const km = b.distKm >= 1e9 ? `${num(b.distKm / 1e9, 2)}B km` : `${num(b.distKm / 1e6)}M km`;
-		rows.push(['Distance from Sun', `${num(b.distKm / KM_PER_AU, 2)} AU · ${km}`]);
+		const km = b.distKm >= 1e10 ? `${num(b.distKm / 1e9, 1)}B km` : b.distKm >= 1e9 ? `${num(b.distKm / 1e9, 2)}B km` : `${num(b.distKm / 1e6)}M km`;
+		const au = b.distKm / KM_PER_AU;
+		rows.push(['Distance from Sun', `${num(au, au < 100 ? 2 : 0)} AU · ${km}`]);
 	}
 	if (b.orbitalDays != null) rows.push(['Year', formatYear(b.orbitalDays)]);
 	if (b.rotationDays != null) rows.push(['Rotation', formatRotation(b.rotationDays)]);

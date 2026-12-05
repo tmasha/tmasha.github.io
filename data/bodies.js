@@ -228,6 +228,25 @@ export const BODIES = [
         texture: 'assets/maps/planets/pluto.jpg',
     },
     {
+        id: 'orcus',
+        name: 'Orcus',
+        parent: 'sun',
+        distKm: 5877550742, // a 39.29 AU
+        radiusKm: 455,
+        rotationDays: 9.5393,
+        orbitalDays: 89950.1,
+        orbitalSpeedKmS: 4.68,
+        eccentricity: 0.223,
+        inclinationDeg: 20.56,
+        ascendingNodeDeg: 268.39,
+        axialTiltDeg: null,
+        moonCount: 1,
+        ringInnerKm: null,
+        ringOuterKm: null,
+        texture: null, // never mapped: drawn in its measured colour
+        color: 0x8e8e94,
+    },
+    {
         id: 'haumea',
         name: 'Haumea',
         parent: 'sun',
@@ -265,6 +284,25 @@ export const BODIES = [
         texture: 'assets/maps/planets/makemake.jpg', // an artist's impression: no spacecraft has mapped it
     },
     {
+        id: 'quaoar',
+        name: 'Quaoar',
+        parent: 'sun',
+        distKm: 6457092893, // a 43.16 AU
+        radiusKm: 543,
+        rotationDays: 0.7367,
+        orbitalDays: 103577.6,
+        orbitalSpeedKmS: 4.52,
+        eccentricity: 0.037,
+        inclinationDeg: 7.99,
+        ascendingNodeDeg: 189.01,
+        axialTiltDeg: null,
+        moonCount: 1,
+        ringInnerKm: null,
+        ringOuterKm: null,
+        texture: null, // never mapped: drawn in its measured colour
+        color: 0xa06b52,
+    },
+    {
         id: 'eris',
         name: 'Eris',
         parent: 'sun',
@@ -281,5 +319,43 @@ export const BODIES = [
         ringInnerKm: null,
         ringOuterKm: null,
         texture: 'assets/maps/planets/eris.jpg', // an artist's impression: no spacecraft has mapped it
+    },
+    {
+        id: 'gonggong',
+        name: 'Gonggong',
+        parent: 'sun',
+        distKm: 10023057337, // a 67.0 AU
+        radiusKm: 615,
+        rotationDays: 0.9333,
+        orbitalDays: 200303.1,
+        orbitalSpeedKmS: 3.63,
+        eccentricity: 0.504,
+        inclinationDeg: 30.87,
+        ascendingNodeDeg: 336.84,
+        axialTiltDeg: null,
+        moonCount: 1,
+        ringInnerKm: null,
+        ringOuterKm: null,
+        texture: null, // never mapped: drawn in its measured colour
+        color: 0xa0503a,
+    },
+    {
+        id: 'sedna',
+        name: 'Sedna',
+        parent: 'sun',
+        distKm: 75696522574, // a ~506 AU around the Solar System's centre of mass
+        radiusKm: 500,
+        rotationDays: 0.428,
+        orbitalDays: 4163850,
+        orbitalSpeedKmS: 1.04,
+        eccentricity: 0.85,
+        inclinationDeg: 11.93,
+        ascendingNodeDeg: 144.39,
+        axialTiltDeg: null,
+        moonCount: 0,
+        ringInnerKm: null,
+        ringOuterKm: null,
+        texture: null, // never mapped: drawn in its measured colour
+        color: 0xa84830,
     },
 ];

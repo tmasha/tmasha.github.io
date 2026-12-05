@@ -76,6 +76,26 @@ export const BODY_INFO = {
         kind: 'Dwarf planet',
         blurb: 'One of the most massive dwarf planets; its discovery led to Pluto being reclassified.',
     },
+    orcus: {
+        designation: 'Kuiper belt',
+        kind: 'Likely dwarf planet',
+        blurb: 'Pluto’s mirror image: it circles the Sun in step with Pluto, always on the opposite side, and is locked face to face with its large moon Vanth.',
+    },
+    quaoar: {
+        designation: 'Kuiper belt',
+        kind: 'Likely dwarf planet',
+        blurb: 'Has a ring that lies far outside the distance where rings should clump together into moons, which puzzles astronomers.',
+    },
+    gonggong: {
+        designation: 'Scattered disc',
+        kind: 'Likely dwarf planet',
+        blurb: 'One of the reddest large worlds known. Its colour probably comes from methane ice, altered over ages by sunlight and cosmic rays.',
+    },
+    sedna: {
+        designation: 'Detached object',
+        kind: 'Likely dwarf planet',
+        blurb: 'Never comes closer than 76 AU and swings out to about 1,000 AU, taking over 11,000 years per orbit. Its next closest approach is in 2076.',
+    },
 
     // moons
     moon: {
@@ -182,6 +202,21 @@ export const BODY_INFO = {
         designation: 'Neptune I',
         kind: 'Captured moon',
         blurb: 'Orbits backwards, a sign it is a captured Kuiper belt object. Geysers of nitrogen erupt from its surface.',
+    },
+    vanth: {
+        designation: 'Orcus I',
+        kind: 'Binary partner',
+        blurb: 'Large enough that Orcus and Vanth circle a point between them, each keeping the same face turned to the other.',
+    },
+    weywot: {
+        designation: 'Quaoar I',
+        kind: 'Small moon',
+        blurb: 'A small moon about 200 km across, named after the son of the Tongva creator god Quaoar.',
+    },
+    xiangliu: {
+        designation: 'Gonggong I',
+        kind: 'Small moon',
+        blurb: 'Named after the nine-headed serpent that served the Chinese water god Gonggong.',
     },
     charon: {
         designation: 'Pluto I',
