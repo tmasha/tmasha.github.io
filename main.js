@@ -5,6 +5,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { orbitState } from './ephemeris.js';
+import { applyGenericMap } from './genericMap.js';
 import { createTimeControl } from './timeControl.js';
 import { loadColorMap, MAX_PIXEL_RATIO, MAX_ANISOTROPY as ANISOTROPY_LIMIT, BELT_DENSITY } from './performance.js';
 import { createIcons, Rocket, X } from 'lucide';
@@ -292,6 +293,8 @@ function createBody(data, bodyRadius, distance, ringRadii) {
 	if (bodyTexture) bodyTexture.anisotropy = MAX_ANISOTROPY;
 	const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTexture, color: bodyTexture ? 0xffffff : data.color, roughness: 1, metalness: 0 });
 	const body = new THREE.Mesh(bodyGeom, bodyMat);
+	// never mapped: a generic surface, tinted to its measured colour
+	if (!bodyTexture) applyGenericMap(bodyMat, data.color);
 
 	if (bodyName === 'sun') {
 		// show the sun texture directly and ensure it renders above the flare

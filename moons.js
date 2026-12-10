@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadColorMap } from './performance.js';
+import { applyGenericMap } from './genericMap.js';
 
 // ---------------------
 // moons: each orbits its planet in the planet's equatorial plane (or the
@@ -125,6 +126,11 @@ export function createMoons({ moons, bodyObjects, scaleRadius, anisotropy }) {
 			const list = unloadedMaps.get(m.parent) ?? [];
 			list.push({ material, path: `assets/maps/moons/${m.parent}/${m.id}.jpg` });
 			unloadedMaps.set(m.parent, list);
+		} else {
+			// never mapped: a generic surface, tinted to its measured colour
+			const list = unloadedMaps.get(m.parent) ?? [];
+			list.push({ material, color: m.color });
+			unloadedMaps.set(m.parent, list);
 		}
 		const mesh = new THREE.Mesh(new THREE.SphereGeometry(scaleRadius(m.radiusKm), 32, 16), material);
 		mesh.position.set(distance - offset, 0, 0);
@@ -205,7 +211,11 @@ export function createMoons({ moons, bodyObjects, scaleRadius, anisotropy }) {
 			const list = unloadedMaps.get(parent);
 			if (!list) continue;
 			unloadedMaps.delete(parent);
-			for (const { material, path } of list) {
+			for (const { material, path, color } of list) {
+				if (!path) {
+					applyGenericMap(material, color, anisotropy);
+					continue;
+				}
 				// keep the plain colour until the map arrives, so nothing flashes black or white
 				loadColorMap(path, anisotropy, (map) => {
 					material.map = map;

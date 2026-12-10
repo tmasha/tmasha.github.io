@@ -243,7 +243,7 @@ export const BODIES = [
         moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // never mapped: drawn in its measured colour
+        texture: null, // never mapped: a generic surface (genericMap.js), tinted to its measured colour
         color: 0x8e8e94,
     },
     {
@@ -299,7 +299,7 @@ export const BODIES = [
         moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // never mapped: drawn in its measured colour
+        texture: null, // never mapped: a generic surface (genericMap.js), tinted to its measured colour
         color: 0xa06b52,
     },
     {
@@ -336,7 +336,7 @@ export const BODIES = [
         moonCount: 1,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // never mapped: drawn in its measured colour
+        texture: null, // never mapped: a generic surface (genericMap.js), tinted to its measured colour
         color: 0xa0503a,
     },
     {
@@ -355,7 +355,7 @@ export const BODIES = [
         moonCount: 0,
         ringInnerKm: null,
         ringOuterKm: null,
-        texture: null, // never mapped: drawn in its measured colour
+        texture: null, // never mapped: a generic surface (genericMap.js), tinted to its measured colour
         color: 0xa84830,
     },
 ];
